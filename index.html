@@ -1,129 +1,1787 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2563eb">
-<title>Entende Aí</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Entende Aí</title>
+
+<link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
+<!-- =========================
+     LOGIN
+========================= -->
+
 <section id="telaLogin" class="login-container">
-  <div class="login-card">
-    <div class="login-brand"><div class="logo">E</div><span>ENTENDE AÍ</span></div>
-    <h1>Bem-vindo de volta</h1>
-    <p class="subtitulo">Entre para continuar sua organização.</p>
-    <label>E-mail</label>
-    <input id="loginEmail" class="campo" type="email" placeholder="Seu e-mail" autocomplete="email">
-    <label>Senha</label>
-    <input id="loginSenha" class="campo" type="password" placeholder="Sua senha" autocomplete="current-password">
-    <button class="botao-principal" onclick="entrar()">Entrar</button>
-    <div class="divisor"><span>ou continue com</span></div>
-    <button class="botao-google" onclick="loginGoogle()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.23c0-.79-.07-1.55-.2-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.18 2.91-7.42z"/><path fill="#34A853" d="M12 21.99c2.63 0 4.84-.87 6.45-2.34l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.54 0-4.69-1.72-5.46-4.03H3.29v2.53A9.75 9.75 0 0 0 12 21.99z"/><path fill="#FBBC05" d="M6.54 14.09A5.86 5.86 0 0 1 6.23 12c0-.73.13-1.44.31-2.09V7.38H3.29A9.99 9.99 0 0 0 2.25 12c0 1.61.39 3.13 1.04 4.62l3.25-2.53z"/><path fill="#EA4335" d="M12 5.88c1.43 0 2.71.49 3.72 1.45l2.79-2.79C16.84 2.93 14.63 2 12 2a9.75 9.75 0 0 0-8.71 5.38l3.25 2.53C6.31 7.6 8.46 5.88 12 5.88z"/></svg><span>Continuar com Google</span></button>
-    <div class="login-links"><button onclick="abrirRecuperacaoSenha()">Esqueci minha senha</button><button onclick="mostrarCadastro()">Criar conta</button></div>
-    <p id="mensagemLogin" class="mensagem"></p>
-  </div>
+
+    <div class="login-card">
+
+        <div class="logo">E</div>
+
+        <h1>Entende Aí</h1>
+
+        <p class="subtitulo">
+            Entendeu. Organizou. Não esqueceu.
+        </p>
+
+        <input
+            id="loginEmail"
+            class="campo"
+            type="email"
+            placeholder="Seu e-mail">
+
+        <input
+            id="loginSenha"
+            class="campo"
+            type="password"
+            placeholder="Sua senha">
+
+        <button
+            class="botao-principal"
+            type="button"
+            onclick="entrar()">
+            Entrar
+        </button>
+
+        <button
+            class="botao-google"
+            type="button"
+            onclick="loginGoogle()">
+
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+
+                <path
+                    fill="#4285F4"
+                    d="M21.35 12.23c0-.79-.07-1.55-.2-2.27H12v4.3h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.18 2.91-7.42z"/>
+
+                <path
+                    fill="#34A853"
+                    d="M12 21.99c2.63 0 4.84-.87 6.45-2.34l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.54 0-4.69-1.72-5.46-4.03H3.29v2.53A9.75 9.75 0 0 0 12 21.99z"/>
+
+                <path
+                    fill="#FBBC05"
+                    d="M6.54 14.09A5.86 5.86 0 0 1 6.23 12c0-.73.13-1.44.31-2.09V7.38H3.29A9.99 9.99 0 0 0 2.25 12c0 1.61.39 3.13 1.04 4.62l3.25-2.53z"/>
+
+                <path
+                    fill="#EA4335"
+                    d="M12 5.88c1.43 0 2.71.49 3.72 1.45l2.79-2.79C16.84 2.93 14.63 2 12 2a9.75 9.75 0 0 0-8.71 5.38l3.25 2.53C6.31 7.6 8.46 5.88 12 5.88z"/>
+            </svg>
+
+            <span>Continuar com Google</span>
+        </button>
+
+        <button
+            class="botao-secundario"
+            type="button"
+            onclick="abrirRecuperacaoSenha()">
+            Esqueci minha senha
+        </button>
+
+        <button
+            class="botao-secundario"
+            type="button"
+            onclick="mostrarCadastro()">
+            Criar conta
+        </button>
+
+        <p id="mensagemLogin" class="mensagem"></p>
+
+    </div>
+
 </section>
 
-<section id="telaCadastro" class="login-container oculto">
-  <div class="login-card">
-    <div class="login-brand"><div class="logo">E</div><span>ENTENDE AÍ</span></div>
-    <h1>Criar conta</h1><p class="subtitulo">Crie sua conta para começar a organizar tudo.</p>
-    <label>Nome</label><input id="cadastroNome" class="campo" placeholder="Seu nome" autocomplete="name">
-    <label>E-mail</label><input id="cadastroEmail" class="campo" type="email" placeholder="seuemail@email.com" autocomplete="email">
-    <label>Senha</label><input id="cadastroSenha" class="campo" type="password" placeholder="Crie uma senha" autocomplete="new-password">
-    <button class="botao-principal" onclick="cadastrar()">Criar conta</button>
-    <button class="botao-secundario" onclick="voltarLogin()">Voltar para entrar</button>
-    <p id="mensagemCadastro" class="mensagem"></p>
-  </div>
+<!-- =========================
+     CADASTRO
+========================= -->
+
+<section
+    id="telaCadastro"
+    class="login-container"
+    style="display:none;">
+
+    <div class="login-card">
+
+        <h1>Criar conta</h1>
+
+        <p class="subtitulo">
+            Crie sua conta para começar a organizar tudo.
+        </p>
+
+        <input
+            id="cadastroNome"
+            class="campo"
+            placeholder="Nome">
+
+        <input
+            id="cadastroEmail"
+            class="campo"
+            type="email"
+            placeholder="E-mail">
+
+        <input
+            id="cadastroSenha"
+            class="campo"
+            type="password"
+            placeholder="Senha">
+
+        <button
+            class="botao-principal"
+            onclick="cadastrar()">
+            Criar conta
+        </button>
+
+        <button
+            class="botao-secundario"
+            onclick="voltarLogin()">
+            Voltar
+        </button>
+
+        <p
+            id="mensagemCadastro"
+            class="mensagem">
+        </p>
+
+    </div>
+
 </section>
 
-<section id="telaRecuperacao" class="login-container oculto">
-  <div class="login-card">
-    <div class="login-brand"><div class="logo">E</div><span>ENTENDE AÍ</span></div>
-    <h1>Recuperar senha</h1><p class="subtitulo">Informe seu e-mail para receber o link de recuperação.</p>
-    <label>E-mail</label><input id="recuperarEmail" class="campo" type="email" placeholder="Seu e-mail">
-    <button class="botao-principal" onclick="enviarRecuperacaoSenha()">Enviar link</button>
-    <button class="botao-secundario" onclick="voltarLoginRecuperacao()">Voltar</button>
-    <p id="mensagemRecuperacao" class="mensagem"></p>
-  </div>
+<!-- =========================
+     RECUPERAÇÃO
+========================= -->
+
+<section
+    id="telaRecuperacao"
+    class="login-container"
+    style="display:none;">
+
+    <div class="login-card">
+
+        <h1>Recuperar senha</h1>
+
+        <p class="subtitulo">
+            Informe seu e-mail para receber o link de recuperação.
+        </p>
+
+        <input
+            id="recuperarEmail"
+            class="campo"
+            type="email"
+            placeholder="Seu e-mail">
+
+        <button
+            class="botao-principal"
+            onclick="enviarRecuperacaoSenha()">
+            Enviar
+        </button>
+
+        <button
+            class="botao-secundario"
+            onclick="voltarLoginRecuperacao()">
+            Voltar
+        </button>
+
+        <p
+            id="mensagemRecuperacao"
+            class="mensagem">
+        </p>
+
+    </div>
+
 </section>
 
-<section id="telaNovaSenha" class="login-container oculto">
-  <div class="login-card">
-    <div class="login-brand"><div class="logo">E</div><span>ENTENDE AÍ</span></div>
-    <h1>Nova senha</h1><p class="subtitulo">Escolha uma nova senha para sua conta.</p>
-    <label>Nova senha</label><input id="novaSenha" class="campo" type="password" placeholder="Nova senha">
-    <label>Confirmar senha</label><input id="confirmarNovaSenha" class="campo" type="password" placeholder="Confirmar senha">
-    <button class="botao-principal" onclick="salvarNovaSenha()">Salvar senha</button>
-    <p id="mensagemNovaSenha" class="mensagem"></p>
-  </div>
+<!-- =========================
+     NOVA SENHA
+========================= -->
+
+<section
+    id="telaNovaSenha"
+    class="login-container"
+    style="display:none;">
+
+    <div class="login-card">
+
+        <h1>Nova senha</h1>
+
+        <p class="subtitulo">
+            Escolha uma nova senha para sua conta.
+        </p>
+
+        <input
+            id="novaSenha"
+            class="campo"
+            type="password"
+            placeholder="Nova senha">
+
+        <input
+            id="confirmarNovaSenha"
+            class="campo"
+            type="password"
+            placeholder="Confirmar senha">
+
+        <button
+            class="botao-principal"
+            onclick="salvarNovaSenha()">
+            Salvar senha
+        </button>
+
+        <p
+            id="mensagemNovaSenha"
+            class="mensagem">
+        </p>
+
+    </div>
+
 </section>
 
-<main id="app" class="oculto">
-  <section id="tela-inicio" class="tela ativa">
-    <header class="topo">
-      <div><span class="marca-topo">ENTENDE AÍ</span><strong id="saudacaoUsuario">Olá, Estudante</strong></div>
-      <button class="botao-notificacao" onclick="abrirNotificacoes()" aria-label="Notificações"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
-    </header>
-    <div class="conteudo">
-      <div class="hero-inicio"><span>Sua organização escolar</span><h1>Vamos organizar seu dia?</h1><p>Veja suas tarefas, prazos e informações importantes em um só lugar.</p></div>
-      <div class="cartoes"><div class="cartao"><span>Pendentes</span><strong id="numeroPendentes" class="numero">0</strong></div><div class="cartao"><span>Próximas</span><strong id="numeroProximas" class="numero">0</strong></div><div class="cartao"><span>Concluídas</span><strong id="numeroConcluidas" class="numero">0</strong></div></div>
-      <section class="secao"><div class="cabecalho-secao"><h2>Próximas tarefas</h2><button class="link-ver" onclick="abrirTela('tarefas')">Ver todas</button></div><div id="tarefasInicio"></div></section>
-      <section class="secao"><div class="cabecalho-secao"><h2>Comunicados</h2><button class="link-ver" onclick="abrirTela('comunicados')">Ver todos</button></div><div id="comunicadoRecente"></div></section>
-    </div>
-  </section>
+<!-- =========================
+     APLICATIVO
+========================= -->
 
-  <section id="tela-tarefas" class="tela"><div class="conteudo"><div class="cabecalho-secao"><div><span class="pequeno-titulo">ORGANIZAÇÃO</span><h1>Tarefas</h1></div><button class="botao-add" onclick="abrirAdicionarTarefa()" aria-label="Adicionar tarefa">+</button></div><div class="filtros"><button class="filtro-tarefa ativo" data-filtro="pendentes">Pendentes</button><button class="filtro-tarefa" data-filtro="proximas">Próximas</button><button class="filtro-tarefa" data-filtro="concluidas">Concluídas</button></div><div id="listaTarefas"></div></div></section>
+<main
+    id="app"
+    style="display:none;">
 
-  <section id="tela-calendario" class="tela"><div class="conteudo"><div class="cabecalho-secao"><div><span class="pequeno-titulo">SEUS PRAZOS</span><h1>Calendário</h1></div></div><div class="calendario"><div class="cabecalho-calendario"><button onclick="mesAnterior()" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><strong id="mesAno"></strong><button onclick="proximoMes()" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div><button class="hoje-btn" onclick="irParaHoje()">Hoje</button><div class="dias-semana"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div id="numerosCalendario" class="grade-calendario"></div></div><section class="secao"><h2>Eventos do dia</h2><div id="eventosDoDia"></div></section></div></section>
+    <!-- INÍCIO -->
 
-  <section id="tela-comunicados" class="tela"><div class="conteudo"><div class="cabecalho-secao"><div><span class="pequeno-titulo">INFORMAÇÕES</span><h1>Comunicados</h1></div><button class="botao-add" onclick="abrirAdicionarComunicado()" aria-label="Adicionar comunicado">+</button></div><div id="listaComunicados"></div></div></section>
+    <section
+        id="tela-inicio"
+        class="tela ativa">
 
-  <section id="tela-comunidade" class="tela"><div class="conteudo">
-    <div id="materiasArea">
-      <div class="card-ajuda"><div class="assistente-icon"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v4a3 3 0 0 0 3 3h1v-6H7a5 5 0 0 1 10 0h-2v6h1a3 3 0 0 0 3-3v-4a7 7 0 0 0-7-7Z"/><path d="M9 20h6"/></svg></div><div><span class="eyebrow-light">ASSISTENTE</span><h2>Entende Aí</h2><p>Mande uma atividade ou comunicado. Eu ajudo você a entender e organizar.</p></div><button onclick="abrirAjudaIA()">Abrir assistente <span>→</span></button></div>
-      <div class="cabecalho-secao"><div><span class="pequeno-titulo">COMUNIDADE</span><h1>Escolha uma matéria</h1></div></div>
-      <div class="campo-pesquisa"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="pesquisaMateria" placeholder="Pesquisar matéria"></div>
-      <div id="materiasGrid" class="materias-grid">
-        <button class="materia" data-materia="fisica"><span class="icone-materia fisica"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/></svg></span><span><strong>Física</strong><small>Tire suas dúvidas</small></span><b>→</b></button>
-        <button class="materia" data-materia="matematica"><span class="icone-materia matematica"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 15h8M12 8v8M8 11h8"/></svg></span><span><strong>Matemática</strong><small>Tire suas dúvidas</small></span><b>→</b></button>
-        <button class="materia" data-materia="portugues"><span class="icone-materia portugues"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span><strong>Português</strong><small>Tire suas dúvidas</small></span><b>→</b></button>
-        <button class="materia" data-materia="informatica"><span class="icone-materia informatica"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 9l3 3-3 3M13 15h3"/></svg></span><span><strong>Informática</strong><small>Tire suas dúvidas</small></span><b>→</b></button>
-        <button class="materia" data-materia="quimica"><span class="icone-materia quimica"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 16h10"/></svg></span><span><strong>Química</strong><small>Tire suas dúvidas</small></span><b>→</b></button>
-        <button class="materia" data-materia="biologia"><span class="icone-materia biologia"><svg viewBox="0 0 24 24"><path d="M12 21c-5-3-8-7-8-11a4 4 0 0 1 7-3 4 4 0 0 1 7 3c0 4-3 8-6 11Z"/><path d="M12 7c-2 4-2 7 0 14M8 10c2 1 4 1 8 0"/></svg></span><span><strong>Biologia</strong><small>Tire suas dúvidas</small></span><b>→</b></button>
-      </div>
-    </div>
-    <div id="chatComunidade" class="chat-wrapper oculto">
-      <div class="chat"><div class="chat-topo"><button class="btn-voltar" onclick="voltarMaterias()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="chat-titulo"><span>COMUNIDADE</span><strong id="tituloMateria">Física</strong></div></div><div id="listaMensagens" class="lista-mensagens"></div><div id="previewComunidade" class="preview-anexo"></div><div class="barra-chat"><button class="botao-chat botao-plus-chat" onclick="abrirAnexos()">+</button><input id="mensagem" placeholder="Escreva uma mensagem"><button class="botao-chat" onclick="enviarMensagem()" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg></button></div></div><div id="menuAnexos" class="menu-anexos"><button onclick="tirarFoto()">Tirar foto</button><button onclick="adicionarImagem()">Escolher imagem</button><button onclick="adicionarArquivo()">Adicionar arquivo</button><button onclick="fecharAnexos()">Cancelar</button></div><input id="inputCamera" type="file" accept="image/*" capture="environment" hidden><input id="inputImagem" type="file" accept="image/*" hidden><input id="inputArquivo" type="file" hidden>
-    </div>
-    <div id="ajudaIA" class="chat-wrapper oculto">
-      <div class="chat"><div class="chat-topo"><button class="btn-voltar" onclick="fecharAjudaIA()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="chat-titulo"><span>ASSISTENTE</span><strong>Entende Aí</strong></div></div><div id="listaMensagensIA" class="lista-mensagens"><div class="mensagem-ia assistente">Oi! Mande uma atividade ou comunicado. Eu posso ajudar a entender o que precisa ser feito e organizar o prazo.</div></div><div id="previewIA" class="preview-anexo"></div><div class="barra-chat"><button class="botao-chat botao-plus-chat" onclick="abrirAnexosIA()">+</button><input id="mensagemIA" placeholder="Converse com a assistente"><button class="botao-chat" onclick="enviarMensagemIA()" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg></button></div></div><div id="menuAnexosIA" class="menu-anexos"><button onclick="tirarFotoIA()">Tirar foto</button><button onclick="adicionarImagemIA()">Escolher imagem</button><button onclick="adicionarArquivoIA()">Adicionar arquivo</button><button onclick="fecharAnexosIA()">Cancelar</button></div><input id="inputCameraIA" type="file" accept="image/*" capture="environment" hidden><input id="inputImagemIA" type="file" accept="image/*" hidden><input id="inputArquivoIA" type="file" hidden>
-    </div>
-  </div></section>
+        <div class="topo">
 
-  <section id="tela-perfil" class="tela"><div class="conteudo"><div class="perfil-card"><div id="avatarPerfil" class="avatar">E</div><span class="pequeno-titulo">MINHA CONTA</span><h1 id="nomePerfil">Estudante</h1><p id="emailPerfil"></p></div><div class="perfil-lista"><button id="perfilInformacoes" class="perfil-opcao"><span>Informações pessoais</span><b>›</b></button><button id="perfilNotificacoes" class="perfil-opcao"><span>Notificações</span><b>›</b></button><button id="perfilPrivacidade" class="perfil-opcao"><span>Privacidade</span><b>›</b></button><button id="perfilPlus" class="perfil-opcao"><span>Entende Aí+</span><b>›</b></button><button id="perfilConfiguracoes" class="perfil-opcao"><span>Configurações</span><b>›</b></button><button id="sair" class="perfil-opcao sair"><span>Sair da conta</span><b>›</b></button></div>
-    <div id="perfilInformacoesSub" class="perfil-subtela"><h2>Informações pessoais</h2><label>Nome</label><input id="perfilNome" class="campo"><label>E-mail</label><input id="perfilEmail" class="campo" type="email" disabled><button class="botao-principal" onclick="salvarPerfil()">Salvar alterações</button></div>
-    <div id="perfilNotificacoesSub" class="perfil-subtela"><h2>Notificações</h2><label class="check-row"><span>Lembretes de tarefas</span><input id="notificacaoTarefas" type="checkbox" checked></label><label class="check-row"><span>Lembretes de comunicados</span><input id="notificacaoComunicados" type="checkbox" checked></label></div>
-    <div id="perfilPrivacidadeSub" class="perfil-subtela"><h2>Privacidade</h2><p class="texto-info">Seus dados são associados à sua conta no Supabase.</p><button class="botao-principal" onclick="alterarSenha()">Alterar senha</button></div>
-    <div id="perfilPlusSub" class="perfil-subtela"><span class="eyebrow">ENTENDE AÍ+</span><h2>Mais recursos para sua rotina</h2><p class="texto-info">Área reservada para os recursos adicionais do plano Entende Aí+.</p></div>
-    <div id="perfilConfiguracoesSub" class="perfil-subtela"><h2>Configurações</h2><button class="botao-principal" onclick="mostrarSobre()">Sobre o Entende Aí</button></div>
-  </div></section>
+            <div>
+                <strong id="saudacaoUsuario">
+                    Olá, Estudante
+                </strong>
 
-  <nav class="menu-inferior">
-    <button class="menu-item ativo" data-tela="inicio"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Início</span></button>
-    <button class="menu-item" data-tela="tarefas"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Tarefas</span></button>
-    <button class="menu-item" data-tela="calendario"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Calendário</span></button>
-    <button class="menu-item" data-tela="comunicados"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>Comunicados</span></button>
-    <button class="menu-item" data-tela="comunidade"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 5a3 3 0 0 1 0 6M16 14a5 5 0 0 1 6 5"/></svg><span>Comunidade</span></button>
-    <button class="menu-item" data-tela="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Perfil</span></button>
-  </nav>
+                <p>
+                    Entendeu. Organizou. Não esqueceu.
+                </p>
+            </div>
+
+            <button
+                class="botao-notificacao"
+                type="button"
+                onclick="abrirNotificacoes()"
+                aria-label="Notificações">
+
+                <svg
+                    width="21"
+                    height="21"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                    <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+                </svg>
+
+            </button>
+
+        </div>
+
+        <div class="conteudo">
+
+            <div class="cartoes">
+
+                <div class="cartao">
+                    <span>Pendentes</span>
+                    <strong
+                        id="numeroPendentes"
+                        class="numero">
+                        0
+                    </strong>
+                </div>
+
+                <div class="cartao">
+                    <span>Próximas</span>
+                    <strong
+                        id="numeroProximas"
+                        class="numero">
+                        0
+                    </strong>
+                </div>
+
+                <div class="cartao">
+                    <span>Concluídas</span>
+                    <strong
+                        id="numeroConcluidas"
+                        class="numero">
+                        0
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="secao bloco-inicio">
+
+                <div class="cabecalho-secao">
+                    <div>
+                        <h2>Próximas tarefas</h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="link-secao"
+                        data-abrir-tela="tarefas">
+                        Ver todas
+                    </button>
+                </div>
+
+                <div id="tarefasInicio" class="lista-cards-inicio"></div>
+
+            </div>
+
+            <div class="secao bloco-inicio">
+
+                <div class="cabecalho-secao">
+                    <div>
+                        <h2>Comunicado recente</h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="link-secao"
+                        data-abrir-tela="comunicados">
+                        Ver todos
+                    </button>
+                </div>
+
+                <div id="comunicadoRecente" class="lista-cards-inicio"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- TAREFAS -->
+
+    <section
+        id="tela-tarefas"
+        class="tela">
+
+        <div class="conteudo">
+
+            <div class="cabecalho-secao">
+
+                <h1>Tarefas</h1>
+
+                <button
+                    class="botao-add"
+                    onclick="abrirAdicionarTarefa()"
+                    aria-label="Adicionar tarefa">
+                    +
+                </button>
+
+            </div>
+
+            <div class="filtros">
+
+                <button
+                    class="filtro-tarefa ativo"
+                    data-filtro="pendentes">
+                    Pendentes
+                </button>
+
+                <button
+                    class="filtro-tarefa"
+                    data-filtro="proximas">
+                    Próximas
+                </button>
+
+                <button
+                    class="filtro-tarefa"
+                    data-filtro="concluidas">
+                    Concluídas
+                </button>
+
+            </div>
+
+            <div id="listaTarefas"></div>
+
+        </div>
+
+    </section>
+
+    <!-- CALENDÁRIO -->
+
+    <section
+        id="tela-calendario"
+        class="tela">
+
+        <div class="conteudo">
+
+            <div class="calendario">
+
+                <div class="cabecalho-calendario">
+
+                    <button onclick="mesAnterior()">
+                        Anterior
+                    </button>
+
+                    <strong id="mesAno"></strong>
+
+                    <button onclick="proximoMes()">
+                        Próximo
+                    </button>
+
+                </div>
+
+                <button onclick="irParaHoje()">
+                    Hoje
+                </button>
+
+                <div class="dias-semana">
+
+                    <span>Seg</span>
+                    <span>Ter</span>
+                    <span>Qua</span>
+                    <span>Qui</span>
+                    <span>Sex</span>
+                    <span>Sáb</span>
+                    <span>Dom</span>
+
+                </div>
+
+                <div
+                    id="numerosCalendario"
+                    class="grade-calendario">
+                </div>
+
+            </div>
+
+            <div class="secao">
+
+                <h2>Eventos do dia</h2>
+
+                <div id="eventosDoDia"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- COMUNICADOS -->
+
+    <section
+        id="tela-comunicados"
+        class="tela">
+
+        <div class="conteudo">
+
+            <div class="cabecalho-secao">
+
+                <h1>Comunicados</h1>
+
+                <button
+                    class="botao-add"
+                    onclick="abrirAdicionarComunicado()"
+                    aria-label="Adicionar comunicado">
+                    +
+                </button>
+
+            </div>
+
+            <div id="listaComunicados"></div>
+
+        </div>
+
+    </section>
+
+    <!-- COMUNIDADE -->
+
+    <section
+        id="tela-comunidade"
+        class="tela">
+
+        <div class="conteudo">
+
+            <div id="materiasArea">
+
+                <div class="card-ajuda">
+
+                    <h2>Assistente Entende Aí</h2>
+
+                    <p>
+                        Mande uma atividade ou comunicado.
+                        Eu ajudo você a entender o que precisa
+                        ser feito e organizar o prazo.
+                    </p>
+
+                    <button onclick="abrirAjudaIA()">
+                        Abrir assistente
+                    </button>
+
+                </div>
+
+                <input
+                    id="pesquisaMateria"
+                    class="campo"
+                    placeholder="Pesquisar matéria">
+
+                <div class="cabecalho-materias">
+                    <div>
+                        <h2>Matérias da comunidade</h2>
+                        <p>
+                            Oficiais ficam disponíveis para todos. As matérias
+                            pessoais ficam salvas só neste dispositivo.
+                        </p>
+                    </div>
+                    <button
+                        id="abrirFormularioMateria"
+                        type="button"
+                        class="botao-nova-materia"
+                        aria-expanded="false"
+                        aria-controls="formularioMateria">
+                        <span aria-hidden="true">+</span>
+                        Nova matéria
+                    </button>
+                </div>
+
+                <form
+                    id="formularioMateria"
+                    class="formulario-materia"
+                    hidden>
+                    <label for="nomeMateriaPersonalizada">
+                        Nome da matéria
+                    </label>
+                    <div class="formulario-materia-campos">
+                        <input
+                            id="nomeMateriaPersonalizada"
+                            class="campo"
+                            type="text"
+                            maxlength="32"
+                            autocomplete="off"
+                            placeholder="Ex.: Geografia">
+                        <button
+                            type="submit"
+                            class="botao-principal">
+                            Adicionar
+                        </button>
+                        <button
+                            id="cancelarMateriaPersonalizada"
+                            type="button"
+                            class="botao-secundario">
+                            Cancelar
+                        </button>
+                    </div>
+                    <p
+                        id="statusMateriaPersonalizada"
+                        class="perfil-status"
+                        aria-live="polite">
+                    </p>
+                </form>
+
+                <div
+                    id="materiasGrid"
+                    class="materias-grid">
+
+                    <button
+                        class="materia"
+                        data-materia="fisica">
+                        Física
+                    </button>
+
+                    <button
+                        class="materia"
+                        data-materia="matematica">
+                        Matemática
+                    </button>
+
+                    <button
+                        class="materia"
+                        data-materia="portugues">
+                        Português
+                    </button>
+
+                    <button
+                        class="materia"
+                        data-materia="informatica">
+                        Informática
+                    </button>
+
+                    <button
+                        class="materia"
+                        data-materia="quimica">
+                        Química
+                    </button>
+
+                    <button
+                        class="materia"
+                        data-materia="biologia">
+                        Biologia
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- CHAT COMUNIDADE -->
+
+            <div
+                id="chatComunidade"
+                class="chat-wrapper"
+                style="display:none;">
+
+                <div class="chat">
+
+                    <div class="chat-topo">
+
+                        <button onclick="voltarMaterias()">
+                            Voltar
+                        </button>
+
+                        <span
+                            id="iconeMateriaChat"
+                            class="materia-icone chat-materia-icone"
+                            aria-hidden="true">
+                        </span>
+
+                        <strong id="tituloMateria">
+                            Física
+                        </strong>
+
+                    </div>
+
+                    <div
+                        id="listaMensagens"
+                        class="lista-mensagens">
+                    </div>
+
+                    <div
+                        id="previewComunidade"
+                        class="preview-anexo">
+                    </div>
+
+                    <div class="barra-chat">
+
+                        <button
+                            class="botao-chat botao-plus-chat"
+                            onclick="abrirAnexos()"
+                            aria-label="Adicionar anexo">
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                                <circle cx="8.5" cy="9" r="1.5"/>
+                                <path d="m21 15-5-5L5 20"/>
+                            </svg>
+                        </button>
+
+                        <input
+                            id="mensagem"
+                            type="text"
+                            placeholder="Escreva uma mensagem">
+
+                        <button
+                            class="botao-chat"
+                            onclick="enviarMensagem()"
+                            aria-label="Enviar mensagem">
+
+                            <svg
+                                width="19"
+                                height="19"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2">
+
+                                <path d="M22 2 11 13"/>
+                                <path d="m22 2-7 20-4-9-9-4Z"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="menuAnexos"
+                    class="menu-anexos">
+
+                    <button type="button" onclick="tirarFoto()">
+                        <svg class="anexo-opcao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+                            <circle cx="12" cy="13" r="3.5"/>
+                        </svg>
+                        Tirar foto
+                    </button>
+
+                    <button type="button" onclick="adicionarImagem()">
+                        <svg class="anexo-opcao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="3"/>
+                            <circle cx="8.5" cy="9" r="1.5"/>
+                            <path d="m21 15-5-5L5 20"/>
+                        </svg>
+                        Escolher imagem
+                    </button>
+
+                    <button type="button" onclick="adicionarArquivo()">
+                        <svg class="anexo-opcao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 3v12m0 0 4-4m-4 4-4-4"/>
+                            <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>
+                        </svg>
+                        Adicionar arquivo
+                    </button>
+
+                    <button type="button" onclick="fecharAnexos()">
+                        <svg class="anexo-opcao-icone" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18"/>
+                        </svg>
+                        Cancelar
+                    </button>
+
+                </div>
+
+                <input
+                    id="inputCamera"
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    hidden>
+
+                <input
+                    id="inputImagem"
+                    type="file"
+                    accept="image/*"
+                    hidden>
+
+                <input
+                    id="inputArquivo"
+                    type="file"
+                    hidden>
+
+            </div>
+
+            <!-- IA -->
+
+            <div
+                id="ajudaIA"
+                class="chat-wrapper"
+                style="display:none;">
+
+                <div class="chat">
+
+                    <div class="chat-topo">
+
+                        <button onclick="fecharAjudaIA()">
+                            Voltar
+                        </button>
+
+                        <strong>
+                            Assistente Entende Aí
+                        </strong>
+
+                    </div>
+
+                    <div
+                        id="listaMensagensIA"
+                        class="lista-mensagens">
+
+                        <div class="mensagem-ia assistente">
+                            Oi! Mande uma atividade ou comunicado.
+                            Eu posso ajudar a entender o que precisa
+                            ser feito e organizar o prazo.
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="previewIA"
+                        class="preview-anexo">
+                    </div>
+
+                    <div class="barra-chat">
+
+                        <button
+                            class="botao-chat botao-plus-chat"
+                            onclick="abrirAnexosIA()"
+                            aria-label="Adicionar anexo">
+                            +
+                        </button>
+
+                        <input
+                            id="mensagemIA"
+                            type="text"
+                            placeholder="Converse com a assistente">
+
+                        <button
+                            class="botao-chat"
+                            onclick="enviarMensagemIA()"
+                            aria-label="Enviar mensagem">
+
+                            <svg
+                                width="19"
+                                height="19"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2">
+
+                                <path d="M22 2 11 13"/>
+                                <path d="m22 2-7 20-4-9-9-4Z"/>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="menuAnexosIA"
+                    class="menu-anexos">
+
+                    <button onclick="tirarFotoIA()">
+                        Tirar foto
+                    </button>
+
+                    <button onclick="adicionarImagemIA()">
+                        Escolher imagem
+                    </button>
+
+                    <button onclick="adicionarArquivoIA()">
+                        Adicionar arquivo
+                    </button>
+
+                    <button onclick="fecharAnexosIA()">
+                        Cancelar
+                    </button>
+
+                </div>
+
+                <input
+                    id="inputCameraIA"
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    hidden>
+
+                <input
+                    id="inputImagemIA"
+                    type="file"
+                    accept="image/*"
+                    hidden>
+
+                <input
+                    id="inputArquivoIA"
+                    type="file"
+                    hidden>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PERFIL -->
+
+    <section
+        id="tela-perfil"
+        class="tela">
+
+        <div class="conteudo">
+
+            <div id="perfilResumo" class="perfil-card">
+
+                <button
+                    id="avatarPerfil"
+                    class="avatar"
+                    type="button"
+                    onclick="document.getElementById('fotoPerfilInput').click()"
+                    aria-label="Escolher foto de perfil">
+                    <span id="avatarIniciais">E</span>
+                    <img id="avatarImagem" alt="">
+                    <span class="avatar-camera" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/>
+                            <circle cx="12" cy="13.5" r="3.2"/>
+                        </svg>
+                    </span>
+                </button>
+
+                <h2 id="nomePerfil">
+                    Estudante
+                </h2>
+
+                <p id="emailPerfil"></p>
+
+            </div>
+
+            <input
+                id="fotoPerfilInput"
+                class="entrada-foto-perfil"
+                type="file"
+                accept="image/*"
+                aria-label="Selecionar foto de perfil">
+
+            <div id="perfilOpcoes" class="secao">
+
+                <button
+                    id="perfilVisaoEstudante"
+                    class="perfil-opcao">
+                    Perfil de estudante
+                </button>
+
+                <button
+                    id="perfilInformacoes"
+                    class="perfil-opcao">
+                    Informações pessoais
+                </button>
+
+                <button
+                    id="perfilNotificacoes"
+                    class="perfil-opcao">
+                    Notificações
+                </button>
+
+                <button
+                    id="perfilPrivacidade"
+                    class="perfil-opcao">
+                    Privacidade
+                </button>
+
+                <button
+                    id="perfilPlus"
+                    class="perfil-opcao">
+                    Entende Aí+
+                </button>
+
+                <button
+                    id="perfilConfiguracoes"
+                    class="perfil-opcao">
+                    Configurações
+                </button>
+
+                <button
+                    id="sair"
+                    class="perfil-opcao">
+                    Sair
+                </button>
+
+            </div>
+
+            <div
+                id="perfilVisaoEstudanteSub"
+                class="perfil-subtela">
+
+                <button
+                    type="button"
+                    class="botao-voltar-perfil"
+                    onclick="fecharPerfilOpcao()">
+                    ‹ Voltar às opções
+                </button>
+
+                <section class="perfil-visao-geral" aria-labelledby="tituloVisaoEstudante">
+                    <div class="perfil-visao-cabecalho">
+                        <div>
+                            <h2 id="tituloVisaoEstudante">Seu perfil de estudante</h2>
+                            <p>Informações e indicadores para acompanhar sua jornada.</p>
+                        </div>
+                        <span class="selo-em-preparacao">Em preparação</span>
+                    </div>
+
+                    <div class="perfil-dados-estudante">
+                        <article>
+                            <strong>Série ou curso</strong>
+                            <p>Será exibido aqui quando essa informação estiver disponível no perfil.</p>
+                        </article>
+                        <article>
+                            <strong>Informações do estudante</strong>
+                            <p>Um espaço para reunir os dados acadêmicos do estudante.</p>
+                        </article>
+                    </div>
+
+                    <h3 class="perfil-indicadores-titulo">Acompanhamento</h3>
+                    <div class="perfil-indicadores">
+                        <article>
+                            <strong>Desempenho</strong>
+                            <p>Organização e atividades do estudante.</p>
+                        </article>
+                        <article>
+                            <strong>Progresso</strong>
+                            <p>Evolução no uso do aplicativo.</p>
+                        </article>
+                        <article>
+                            <strong>Conquistas</strong>
+                            <p>Marcos como concluir tarefas e manter a organização.</p>
+                        </article>
+                    </div>
+                    <p class="perfil-visao-nota">
+                        Os indicadores serão exibidos quando houver dados reais; nenhum resultado é estimado.
+                    </p>
+                </section>
+            </div>
+
+            <div
+                id="perfilInformacoesSub"
+                class="perfil-subtela">
+
+                <button
+                    type="button"
+                    class="botao-voltar-perfil"
+                    onclick="fecharPerfilOpcao()">
+                    ‹ Voltar às opções
+                </button>
+
+                <h2>Informações pessoais</h2>
+
+                <div class="foto-perfil-controles">
+                    <p class="perfil-ajuda">
+                        Sua foto fica salva neste navegador e vinculada
+                        a este perfil neste dispositivo.
+                    </p>
+                    <div class="foto-perfil-acoes">
+                        <button
+                            type="button"
+                            class="botao-principal"
+                            onclick="document.getElementById('fotoPerfilInput').click()">
+                            Escolher foto
+                        </button>
+                        <button
+                            id="removerFotoPerfil"
+                            type="button"
+                            class="botao-secundario">
+                            Remover foto
+                        </button>
+                    </div>
+                    <p
+                        id="statusFotoPerfil"
+                        class="perfil-status"
+                        aria-live="polite">
+                    </p>
+                </div>
+
+                <input
+                    id="perfilNome"
+                    class="campo"
+                    placeholder="Nome">
+
+                <input
+                    id="perfilEmail"
+                    class="campo"
+                    type="email"
+                    placeholder="E-mail">
+
+                <button
+                    class="botao-principal"
+                    onclick="salvarPerfil()">
+                    Salvar
+                </button>
+
+            </div>
+
+            <div
+                id="perfilNotificacoesSub"
+                class="perfil-subtela">
+
+                <button
+                    type="button"
+                    class="botao-voltar-perfil"
+                    onclick="fecharPerfilOpcao()">
+                    ‹ Voltar às opções
+                </button>
+
+                <h2>Notificações</h2>
+
+                <p class="perfil-ajuda">
+                    Escolha quais lembretes você gostaria de receber.
+                    Por enquanto, estas opções ficam salvas como preferência;
+                    o app ainda não envia notificações automáticas.
+                </p>
+
+                <label class="preferencia-linha">
+                    <span>
+                        <strong>Lembretes de tarefas</strong>
+                        <small>Preferência para avisos de prazos de tarefas.</small>
+                    </span>
+                    <input
+                        id="notificacaoTarefas"
+                        type="checkbox">
+                </label>
+
+                <label class="preferencia-linha">
+                    <span>
+                        <strong>Lembretes de comunicados</strong>
+                        <small>Preferência para avisos de comunicados.</small>
+                    </span>
+                    <input
+                        id="notificacaoComunicados"
+                        type="checkbox">
+                </label>
+
+                <p
+                    id="statusNotificacoes"
+                    class="perfil-status"
+                    aria-live="polite">
+                </p>
+
+            </div>
+
+            <div
+                id="perfilPrivacidadeSub"
+                class="perfil-subtela">
+
+                <button
+                    type="button"
+                    class="botao-voltar-perfil"
+                    onclick="fecharPerfilOpcao()">
+                    ‹ Voltar às opções
+                </button>
+
+                <h2>Privacidade</h2>
+
+                <button
+                    class="botao-principal"
+                    onclick="alterarSenha()">
+                    Alterar senha
+                </button>
+
+            </div>
+
+            <div
+                id="perfilPlusSub"
+                class="perfil-subtela">
+
+                <button
+                    type="button"
+                    class="botao-voltar-perfil"
+                    onclick="fecharPerfilOpcao()">
+                    ‹ Voltar às opções
+                </button>
+
+                <h2>Entende Aí+</h2>
+
+                <div class="plus-apresentacao">
+                    <span class="plus-selo">PLANOS EM PREPARAÇÃO</span>
+                    <h3>Mais espaço para evoluir nos estudos.</h3>
+                    <p>
+                        Estamos preparando o Entende Aí+ para oferecer
+                        recursos extras de estudo e organização.
+                    </p>
+                </div>
+
+                <div class="plus-plano">
+                    <div>
+                        <strong>Entende Aí+ mensal</strong>
+                        <small>Preço em definição</small>
+                    </div>
+                    <span
+                        id="plusPrecoMensal"
+                        class="plus-preco">Preço em definição</span>
+                </div>
+
+                <div class="plus-plano">
+                    <div>
+                        <strong>Entende Aí+ anual</strong>
+                        <small>Preço em definição</small>
+                    </div>
+                    <span
+                        id="plusPrecoAnual"
+                        class="plus-preco">Preço em definição</span>
+                </div>
+
+                <ul class="plus-beneficios">
+                    <li><strong>Inteligência artificial:</strong> mais análises, textos maiores, explicações detalhadas, várias tarefas por documento e organização automática de prazos.</li>
+                    <li><strong>Organização:</strong> categorias personalizadas, prioridades automáticas, lembretes personalizados e histórico maior.</li>
+                    <li><strong>Extras:</strong> resumo semanal, organização automática da semana, sugestões e relatórios.</li>
+                    <li><strong>Conta:</strong> backup, sincronização entre dispositivos e mais personalização.</li>
+                    <li><strong>Comunidade:</strong> limite maior de imagens, até 5 por publicação e mais recursos para anexos.</li>
+                </ul>
+
+                <section class="plano-informativo plano-gratuito" aria-labelledby="tituloPlanoGratuito">
+                    <span class="selo-em-preparacao">PLANO GRATUITO</span>
+                    <h3 id="tituloPlanoGratuito">O que está previsto</h3>
+                    <ul>
+                        <li>Login e cadastro, tarefas, calendário, lembretes e comunicados.</li>
+                        <li>Fotografar ou importar informações, receber explicações e criar tarefas automaticamente.</li>
+                        <li>Comunidade com até 5 imagens por dia e até 3 imagens por publicação.</li>
+                        <li>Quantidade limitada de análises de inteligência artificial.</li>
+                    </ul>
+                </section>
+
+                <p class="perfil-ajuda aviso-recursos-planejados">
+                    Os recursos e limites descritos são informativos e não alteram os limites ou funções atuais do aplicativo.
+                </p>
+
+                <button
+                    class="botao-principal"
+                    type="button"
+                    disabled>
+                    Assinatura em preparação
+                </button>
+
+                <p class="perfil-ajuda">
+                    O pagamento será integrado ao Mercado Pago quando
+                    os preços e a configuração da conta estiverem prontos.
+                    Nenhuma cobrança está ativa.
+                </p>
+
+            </div>
+
+            <div
+                id="perfilConfiguracoesSub"
+                class="perfil-subtela">
+
+                <button
+                    type="button"
+                    class="botao-voltar-perfil"
+                    onclick="fecharPerfilOpcao()">
+                    ‹ Voltar às opções
+                </button>
+
+                <div class="configuracoes-cabecalho">
+                    <div class="configuracoes-icone-principal" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/>
+                            <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>Configurações</h2>
+                        <p>Deixe o app do seu jeito.</p>
+                    </div>
+                </div>
+
+                <section class="configuracoes-grupo" aria-labelledby="tituloAparenciaApp">
+                    <div class="configuracoes-grupo-titulo">
+                        <div class="configuracoes-icone" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 3a9 9 0 0 0 0 18z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="tituloAparenciaApp">Aparência</h3>
+                            <p>Escolha entre o tema claro e o escuro.</p>
+                        </div>
+                    </div>
+
+                    <label class="preferencia-linha">
+                        <span>
+                            <strong>Tema do aplicativo</strong>
+                            <small>Essa escolha não altera a cor principal.</small>
+                        </span>
+                        <select id="aparenciaAplicativo">
+                            <option value="claro">Claro</option>
+                            <option value="escuro">Escuro</option>
+                        </select>
+                    </label>
+                </section>
+
+                <section class="configuracoes-grupo" aria-labelledby="tituloTemaApp">
+                    <div class="configuracoes-grupo-titulo">
+                        <div class="configuracoes-icone" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.7 1.7 0 0 1 1.3-2.8H18a3 3 0 0 0 3-3C21 7 17 3 12 3Z"/>
+                                <circle cx="7.5" cy="10" r="1"/>
+                                <circle cx="11" cy="7" r="1"/>
+                                <circle cx="15.5" cy="8.5" r="1"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="tituloTemaApp">Tema do aplicativo</h3>
+                            <p>Escolha a cor principal do Entende Aí.</p>
+                        </div>
+                    </div>
+                    <div
+                        id="opcoesTemaApp"
+                        class="opcoes-tema"
+                        aria-label="Cores do aplicativo">
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="azul" aria-pressed="false">
+                            <span class="amostra-tema tema-azul"></span><span>Azul</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="rosa" aria-pressed="false">
+                            <span class="amostra-tema tema-rosa"></span><span>Rosa</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="preto" aria-pressed="false">
+                            <span class="amostra-tema tema-preto"></span><span>Preto</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="vermelho" aria-pressed="false">
+                            <span class="amostra-tema tema-vermelho"></span><span>Vermelho</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="verde" aria-pressed="false">
+                            <span class="amostra-tema tema-verde"></span><span>Verde</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="laranja" aria-pressed="false">
+                            <span class="amostra-tema tema-laranja"></span><span>Laranja</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="amarelo" aria-pressed="false">
+                            <span class="amostra-tema tema-amarelo"></span><span>Amarelo</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="turquesa" aria-pressed="false">
+                            <span class="amostra-tema tema-turquesa"></span><span>Turquesa</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="ciano" aria-pressed="false">
+                            <span class="amostra-tema tema-ciano"></span><span>Ciano</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="app" data-tema-cor="roxo" aria-pressed="false">
+                            <span class="amostra-tema tema-roxo"></span><span>Roxo</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="configuracoes-grupo" aria-labelledby="tituloTemaBaloes">
+                    <div class="configuracoes-grupo-titulo">
+                        <div class="configuracoes-icone" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.4-.7L4 20l1.2-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/>
+                                <path d="M8 11h.01M12 11h.01M16 11h.01"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="tituloTemaBaloes">Balões das minhas mensagens</h3>
+                            <p>Mude a cor das suas mensagens na comunidade.</p>
+                        </div>
+                    </div>
+                    <div
+                        id="opcoesTemaBaloes"
+                        class="opcoes-tema"
+                        aria-label="Cores dos balões de mensagem">
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="azul" aria-pressed="false">
+                            <span class="amostra-tema tema-azul"></span><span>Azul</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="rosa" aria-pressed="false">
+                            <span class="amostra-tema tema-rosa"></span><span>Rosa</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="preto" aria-pressed="false">
+                            <span class="amostra-tema tema-preto"></span><span>Preto</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="vermelho" aria-pressed="false">
+                            <span class="amostra-tema tema-vermelho"></span><span>Vermelho</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="verde" aria-pressed="false">
+                            <span class="amostra-tema tema-verde"></span><span>Verde</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="laranja" aria-pressed="false">
+                            <span class="amostra-tema tema-laranja"></span><span>Laranja</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="amarelo" aria-pressed="false">
+                            <span class="amostra-tema tema-amarelo"></span><span>Amarelo</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="turquesa" aria-pressed="false">
+                            <span class="amostra-tema tema-turquesa"></span><span>Turquesa</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="ciano" aria-pressed="false">
+                            <span class="amostra-tema tema-ciano"></span><span>Ciano</span>
+                        </button>
+                        <button type="button" class="opcao-tema" data-tema-grupo="baloes" data-tema-cor="roxo" aria-pressed="false">
+                            <span class="amostra-tema tema-roxo"></span><span>Roxo</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="configuracoes-grupo" aria-labelledby="tituloPreferenciasCalendario">
+                    <div class="configuracoes-grupo-titulo">
+                        <div class="configuracoes-icone" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect x="3.5" y="5" width="17" height="15" rx="2.5"/>
+                                <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="tituloPreferenciasCalendario">Seu calendário</h3>
+                            <p>Escolha como sua semana aparece.</p>
+                        </div>
+                    </div>
+
+                    <label class="preferencia-linha">
+                        <span>
+                            <strong>Primeiro dia da semana</strong>
+                            <small>Organize os dias como preferir.</small>
+                        </span>
+                        <select id="inicioSemanaCalendario">
+                            <option value="1">Segunda-feira</option>
+                            <option value="0">Domingo</option>
+                        </select>
+                    </label>
+                </section>
+
+                <section class="configuracoes-grupo" aria-labelledby="tituloAcessibilidade">
+                    <div class="configuracoes-grupo-titulo">
+                        <div class="configuracoes-icone" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 7v5l3 2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="tituloAcessibilidade">Conforto visual</h3>
+                            <p>Reduza os movimentos na tela.</p>
+                        </div>
+                    </div>
+
+                    <label class="preferencia-linha">
+                        <span>
+                            <strong>Reduzir animações</strong>
+                            <small>Deixa as transições mais discretas.</small>
+                        </span>
+                        <input
+                            id="reduzirAnimacoes"
+                            type="checkbox"
+                            role="switch"
+                            aria-label="Reduzir animações">
+                    </label>
+                </section>
+
+                <section class="comunidade-informacoes" aria-labelledby="tituloRegrasComunidade">
+                    <div class="comunidade-horario">
+                        <div>
+                            <span class="selo-em-preparacao">HORÁRIO PREVISTO</span>
+                            <h2>Horário da comunidade</h2>
+                            <p>Funcionamento planejado das 07:00 às 22:00.</p>
+                            <p class="comunidade-descanso">
+                                Fora desse horário: “A comunidade está em horário de descanso. Ela estará disponível novamente às 07:00.”
+                            </p>
+                        </div>
+                        <p class="comunidade-nota">
+                            A exibição deste horário é informativa; a comunidade continua funcionando como antes.
+                        </p>
+                    </div>
+
+                    <div class="comunidade-regras">
+                        <div class="comunidade-regras-cabecalho">
+                            <div>
+                                <span class="selo-em-preparacao">GUIA DA COMUNIDADE</span>
+                                <h2 id="tituloRegrasComunidade">Regras e segurança</h2>
+                            </div>
+                            <p>Use a comunidade para estudar, trocar ideias e ajudar outros estudantes.</p>
+                        </div>
+
+                        <div class="comunidade-regras-grade">
+                            <article>
+                                <h3>Permitido</h3>
+                                <p>Estudos, matérias, trabalhos, atividades, dúvidas e conteúdo educativo.</p>
+                            </article>
+                            <article>
+                                <h3>Não permitido</h3>
+                                <ul>
+                                    <li>Ofensas, bullying, humilhação, ameaças e ataques a estudantes.</li>
+                                    <li>Discurso de ódio, conteúdo sexual ou inadequado.</li>
+                                    <li>Spam, publicações repetitivas ou exposição de informações pessoais.</li>
+                                    <li>Conteúdo que incentive comportamentos perigosos ou ilegais.</li>
+                                </ul>
+                            </article>
+                        </div>
+
+                        <div class="comunidade-seguranca">
+                            <article>
+                                <h3>Moderação planejada</h3>
+                                <p>Verificação de publicações para identificar conteúdo ofensivo, ameaças, bullying, conteúdo sexual, discurso de ódio, spam e outros conteúdos proibidos.</p>
+                            </article>
+                            <article>
+                                <h3>Advertências previstas</h3>
+                                <ol>
+                                    <li>1ª ocorrência: aviso.</li>
+                                    <li>2ª ocorrência: restrição temporária para publicar.</li>
+                                    <li>3ª ocorrência: suspensão temporária da comunidade.</li>
+                                    <li>Violações graves podem levar a bloqueio imediato.</li>
+                                </ol>
+                            </article>
+                        </div>
+
+                        <p class="comunidade-nota">
+                            Denunciar, bloquear usuários e aplicar advertências ainda não estão ativos; esta seção apenas apresenta as regras planejadas.
+                        </p>
+                    </div>
+                </section>
+
+                <p
+                    id="statusPreferencias"
+                    class="perfil-status"
+                    aria-live="polite">
+                </p>
+
+                <div class="sobre-aplicativo">
+                    <div class="sobre-aplicativo-marca" aria-hidden="true">E</div>
+                    <div class="sobre-aplicativo-conteudo">
+                        <strong>Entende Aí</strong>
+                        <p>Entendeu. Organizou. Não esqueceu.</p>
+                    </div>
+                    <button
+                        type="button"
+                        class="sobre-aplicativo-acao"
+                        onclick="mostrarSobre()"
+                        aria-label="Saiba mais sobre o Entende Aí">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+         MENU INFERIOR FLUTUANTE
+    ========================= -->
+
+    <nav class="menu-inferior">
+
+        <button
+            class="menu-item ativo"
+            data-tela="inicio">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <path d="m3 10 9-7 9 7"/>
+                <path d="M5 9v11h14V9"/>
+                <path d="M9 20v-6h6v6"/>
+
+            </svg>
+
+            <span>Início</span>
+
+        </button>
+
+        <button
+            class="menu-item"
+            data-tela="tarefas">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <rect x="4" y="3" width="16" height="18" rx="3"/>
+                <path d="M8 8h8"/>
+                <path d="M8 12h8"/>
+                <path d="M8 16h5"/>
+
+            </svg>
+
+            <span>Tarefas</span>
+
+        </button>
+
+        <button
+            class="menu-item"
+            data-tela="calendario">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <rect x="3" y="5" width="18" height="16" rx="3"/>
+                <path d="M16 3v4"/>
+                <path d="M8 3v4"/>
+                <path d="M3 10h18"/>
+
+            </svg>
+
+            <span>Calendário</span>
+
+        </button>
+
+        <button
+            class="menu-item"
+            data-tela="comunicados">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <path d="M4 5h16v12H8l-4 4V5Z"/>
+                <path d="M8 9h8"/>
+                <path d="M8 13h5"/>
+
+            </svg>
+
+            <span>Comunicados</span>
+
+        </button>
+
+        <button
+            class="menu-item"
+            data-tela="comunidade">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <path d="M8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>
+                <path d="M16 11a3 3 0 1 0 0-6"/>
+                <path d="M2 21a6 6 0 0 1 12 0"/>
+                <path d="M15 14a5 5 0 0 1 7 7"/>
+
+            </svg>
+
+            <span>Comunidade</span>
+
+        </button>
+
+        <button
+            class="menu-item"
+            data-tela="perfil">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8">
+
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+
+            </svg>
+
+            <span>Perfil</span>
+
+        </button>
+
+    </nav>
+
 </main>
 
-<div id="modalTarefa" class="modal"><div class="modal-conteudo"><div class="modal-cabecalho"><div><span class="pequeno-titulo">NOVA</span><h2>Tarefa</h2></div><button onclick="fecharAdicionarTarefa()">×</button></div><label>Nome da tarefa</label><input id="tituloTarefa" class="campo" placeholder="Ex.: Trabalho de Física"><label>Descrição</label><textarea id="descricaoTarefa" class="campo" placeholder="O que precisa ser feito?"></textarea><label>Prazo</label><input id="prazoTarefa" class="campo" type="date"><button class="botao-principal" onclick="salvarTarefa()">Salvar tarefa</button><button class="botao-secundario" onclick="fecharAdicionarTarefa()">Cancelar</button><p id="mensagemTarefa" class="mensagem"></p></div></div>
-<div id="modalComunicado" class="modal"><div class="modal-conteudo"><div class="modal-cabecalho"><div><span class="pequeno-titulo">NOVO</span><h2>Comunicado</h2></div><button onclick="fecharFormularioComunicado()">×</button></div><label>Título</label><input id="tituloComunicado" class="campo" placeholder="Ex.: Rematrícula"><label>Prazo</label><input id="prazoComunicado" class="campo" type="date"><label>Explicação</label><textarea id="explicacaoComunicado" class="campo" placeholder="O que esse comunicado significa?"></textarea><label>Foto (opcional)</label><input id="inputImagemComunicado" class="campo" type="file" accept="image/*"><div id="previewComunicado" class="preview-comunicado"></div><button class="botao-principal" onclick="salvarComunicado()">Salvar comunicado</button><button class="botao-secundario" onclick="fecharFormularioComunicado()">Cancelar</button></div></div>
+<!-- =========================
+     MODAL TAREFA
+========================= -->
+
+<div
+    id="modalAdicionar"
+    class="modal">
+
+    <div class="modal-conteudo">
+
+        <h2>Adicionar tarefa</h2>
+
+        <input
+            id="tituloTarefa"
+            class="campo"
+            placeholder="Nome da tarefa">
+
+        <textarea
+            id="descricaoTarefa"
+            class="campo"
+            placeholder="Descrição"></textarea>
+
+        <input
+            id="prazoTarefa"
+            class="campo"
+            type="date">
+
+        <button
+            class="botao-principal"
+            onclick="salvarTarefa()">
+            Salvar tarefa
+        </button>
+
+        <button
+            class="botao-secundario"
+            onclick="fecharAdicionarTarefa()">
+            Cancelar
+        </button>
+
+        <p
+            id="mensagemTarefa"
+            class="mensagem">
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     MODAL COMUNICADO
+========================= -->
+
+<div
+    id="modalComunicado"
+    class="modal">
+
+    <div class="modal-conteudo">
+
+        <h2>Adicionar comunicado</h2>
+
+        <input
+            id="tituloComunicado"
+            class="campo"
+            placeholder="Título">
+
+        <label class="rotulo-campo" for="prazoComunicado">
+            Data principal ou prazo
+        </label>
+
+        <input
+            id="prazoComunicado"
+            class="campo"
+            type="date">
+
+        <textarea
+            id="explicacaoComunicado"
+            class="campo"
+            placeholder="Explique o comunicado"></textarea>
+
+        <input
+            id="inputImagemComunicado"
+            class="campo"
+            type="file"
+            accept="image/*"
+            aria-label="Foto do comunicado">
+
+        <p class="ajuda-analise-comunicado">
+            Adicione uma foto nítida para preencher os campos automaticamente
+            ou digite os dados do comunicado manualmente.
+        </p>
+
+        <div id="previewComunicado"></div>
+
+        <p
+            id="statusAnaliseComunicado"
+            class="status-analise-comunicado"
+            aria-live="polite">
+        </p>
+
+        <button
+            class="botao-principal"
+            onclick="salvarComunicado()">
+            Salvar comunicado
+        </button>
+
+        <button
+            class="botao-secundario"
+            onclick="fecharFormularioComunicado()">
+            Cancelar
+        </button>
+
+    </div>
+
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
-</body></html>
+
+</body>
+</html>
