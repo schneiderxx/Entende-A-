@@ -93,8 +93,8 @@ const temasApp = {
 };
 
 const configuracaoEntendeMais = {
-    precoMensal: null,
-    precoAnual: null
+    precoMensal: 5.99,
+    precoAnual: 59.90
 };
 
 const nomesMaterias = {
@@ -135,10 +135,10 @@ let comunicadosCache = [];
 let mensagensComunidadeCache = [];
 
 let imagemAnexoComunidade = "";
-let anexoIA = null;
-let iaProcessando = false;
 let urlPreviewComunicado = null;
-let analisandoComunicado = false;
+let timerTarefasVencidas = null;
+let verificandoTarefasVencidas = false;
+let proximaTentativaTarefasVencidas = 0;
 
 
 function $(id) {
@@ -153,6 +153,117 @@ function mostrar(id, ativo = true) {
         elemento.style.display =
             ativo ? "" : "none";
     }
+}
+
+
+function mostrarTelaAcesso(telaAtiva) {
+    [
+        "telaApresentacao",
+        "telaLogin",
+        "telaCadastro",
+        "telaRecuperacao",
+        "telaNovaSenha",
+        "app"
+    ].forEach(tela => {
+        mostrar(tela, tela === telaAtiva);
+    });
+
+    if (telaAtiva === "telaApresentacao") {
+        $("telaApresentacao").style.display = "block";
+    }
+}
+
+
+function abrirApresentacao() {
+    mostrarTelaAcesso("telaApresentacao");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+function abrirTelaLogin() {
+    mostrarTelaAcesso("telaLogin");
+}
+
+
+function alternarVisibilidadeSenha(id, botao) {
+    const campo = $(id);
+
+    if (!campo) return;
+
+    const mostrarSenha = campo.type === "password";
+    campo.type = mostrarSenha ? "text" : "password";
+    botao.setAttribute("aria-pressed", String(mostrarSenha));
+    botao.setAttribute(
+        "aria-label",
+        mostrarSenha ? "Ocultar senha" : "Mostrar senha"
+    );
+    botao.setAttribute(
+        "title",
+        mostrarSenha ? "Ocultar senha" : "Mostrar senha"
+    );
+}
+
+
+function mensagemErroAutenticacao(error, operacao) {
+    const texto =
+        String(error?.message || error || "")
+            .toLowerCase();
+
+    if (
+        texto.includes("failed to fetch") ||
+        texto.includes("network") ||
+        texto.includes("load failed")
+    ) {
+        return "Não foi possível conectar ao serviço de login. Verifique sua internet e tente novamente.";
+    }
+
+    if (
+        texto.includes("email not confirmed") ||
+        texto.includes("email_not_confirmed")
+    ) {
+        return "Confirme seu e-mail pelo link enviado antes de entrar.";
+    }
+
+    if (
+        texto.includes("invalid login") ||
+        texto.includes("invalid credentials")
+    ) {
+        return "E-mail ou senha incorretos.";
+    }
+
+    if (
+        texto.includes("already registered") ||
+        texto.includes("user already registered")
+    ) {
+        return "Este e-mail já está cadastrado. Tente entrar ou recuperar a senha.";
+    }
+
+    if (
+        texto.includes("signup is disabled") ||
+        texto.includes("signups not allowed")
+    ) {
+        return "O cadastro está desativado no serviço de autenticação. Verifique a configuração do Supabase.";
+    }
+
+    if (
+        texto.includes("password") &&
+        (texto.includes("short") || texto.includes("weak"))
+    ) {
+        return "A senha não atende aos requisitos configurados. Use uma senha mais forte.";
+    }
+
+    if (
+        texto.includes("rate limit") ||
+        texto.includes("too many requests")
+    ) {
+        return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
+    }
+
+    const detalhe = error?.message;
+
+    return detalhe
+        ? `Não foi possível ${operacao}: ${detalhe}`
+        : `Não foi possível ${operacao}. Tente novamente.`;
 }
 
 
@@ -296,42 +407,38 @@ async function entrar() {
         return;
     }
 
-    const {
-        data,
-        error
-    } =
-        await supabaseClient.auth
-            .signInWithPassword({
-                email,
-                password: senha
-            });
+    let data;
 
-    if (error) {
-        console.error(error);
+    try {
+        const resultado =
+            await supabaseClient.auth
+                .signInWithPassword({
+                    email,
+                    password: senha
+                });
 
-        const erroTexto =
-            error.message
-                ?.toLowerCase() || "";
+        data = resultado.data;
 
-        if (
-            erroTexto.includes(
-                "invalid login"
-            ) ||
-            erroTexto.includes(
-                "invalid credentials"
-            )
-        ) {
+        if (resultado.error) {
+            console.error(
+                "Erro no login:",
+                resultado.error
+            );
             if (mensagem) {
                 mensagem.textContent =
-                    "E-mail ou senha incorretos.";
+                    mensagemErroAutenticacao(
+                        resultado.error,
+                        "entrar"
+                    );
             }
-        } else {
-            if (mensagem) {
-                mensagem.textContent =
-                    "Não foi possível entrar. Tente novamente.";
-            }
+            return;
         }
-
+    } catch (error) {
+        console.error("Erro no login:", error);
+        if (mensagem) {
+            mensagem.textContent =
+                mensagemErroAutenticacao(error, "entrar");
+        }
         return;
     }
 
@@ -347,25 +454,49 @@ async function entrar() {
 ===================================================== */
 
 async function loginGoogle() {
-    const {
-        error
-    } =
-        await supabaseClient.auth
-            .signInWithOAuth({
-                provider: "google",
+    const mensagem = $("mensagemLogin");
 
-                options: {
-                    redirectTo:
-                        window.location.origin +
-                        window.location.pathname
-                }
-            });
+    if (mensagem) {
+        mensagem.textContent = "";
+    }
 
-    if (error) {
-        mostrarErroSupabase(
-            error,
-            "mensagemLogin"
-        );
+    const redirectTo =
+        window.location.origin +
+        window.location.pathname;
+
+    try {
+        const { error } =
+            await supabaseClient.auth
+                .signInWithOAuth({
+                    provider: "google",
+                    options: {
+                        redirectTo
+                    }
+                });
+
+        if (error) {
+            throw error;
+        }
+    } catch (error) {
+        console.error("Erro no login com Google:", error);
+
+        if (mensagem) {
+            const texto = String(error?.message || "").toLowerCase();
+
+            if (
+                texto.includes("provider is not enabled") ||
+                texto.includes("provider not enabled")
+            ) {
+                mensagem.textContent =
+                    "O login com Google ainda não está ativado no Supabase.";
+            } else if (texto.includes("redirect")) {
+                mensagem.textContent =
+                    "O endereço de retorno do Google não está autorizado no Supabase.";
+            } else {
+                mensagem.textContent =
+                    mensagemErroAutenticacao(error, "entrar com o Google");
+            }
+        }
     }
 }
 
@@ -375,15 +506,7 @@ async function loginGoogle() {
 ===================================================== */
 
 function mostrarCadastro() {
-    mostrar(
-        "telaLogin",
-        false
-    );
-
-    mostrar(
-        "telaCadastro",
-        true
-    );
+    mostrarTelaAcesso("telaCadastro");
 
     if ($("mensagemCadastro")) {
         $("mensagemCadastro")
@@ -393,25 +516,7 @@ function mostrarCadastro() {
 
 
 function voltarLogin() {
-    mostrar(
-        "telaCadastro",
-        false
-    );
-
-    mostrar(
-        "telaRecuperacao",
-        false
-    );
-
-    mostrar(
-        "telaNovaSenha",
-        false
-    );
-
-    mostrar(
-        "telaLogin",
-        true
-    );
+    mostrarTelaAcesso("telaLogin");
 
     if ($("mensagemLogin")) {
         $("mensagemLogin")
@@ -423,6 +528,18 @@ function voltarLogin() {
 async function cadastrar() {
     const nome =
         $("cadastroNome")
+            ?.value.trim();
+
+    const serie =
+        $("cadastroSerie")
+            ?.value.trim();
+
+    const curso =
+        $("cadastroCurso")
+            ?.value.trim();
+
+    const instituicao =
+        $("cadastroInstituicao")
             ?.value.trim();
 
     const email =
@@ -442,12 +559,14 @@ async function cadastrar() {
 
     if (
         !nome ||
+        !serie ||
+        !instituicao ||
         !email ||
         !senha
     ) {
         if (mensagem) {
             mensagem.textContent =
-                "Preencha todos os campos.";
+                "Preencha nome, série/ano, instituição, e-mail e senha.";
         }
 
         return;
@@ -462,50 +581,64 @@ async function cadastrar() {
         return;
     }
 
-    const {
-        data,
-        error
-    } =
-        await supabaseClient.auth
-            .signUp({
-                email,
-                password: senha,
+    let data;
 
-                options: {
-                    data: {
-                        full_name: nome,
-                        name: nome
+    try {
+        const resultado =
+            await supabaseClient.auth
+                .signUp({
+                    email,
+                    password: senha,
+
+                    options: {
+                        data: {
+                            full_name: nome,
+                            name: nome,
+                            serie,
+                            curso,
+                            instituicao
+                        }
                     }
-                }
-            });
+                });
 
-    if (error) {
-        console.error(error);
+        data = resultado.data;
 
-        const erroTexto =
-            error.message
-                ?.toLowerCase() || "";
-
-        if (
-            erroTexto.includes(
-                "already registered"
-            )
-        ) {
+        if (resultado.error) {
+            console.error(
+                "Erro no cadastro:",
+                resultado.error
+            );
             if (mensagem) {
                 mensagem.textContent =
-                    "Este e-mail já está cadastrado.";
+                    mensagemErroAutenticacao(
+                        resultado.error,
+                        "criar a conta"
+                    );
             }
-        } else {
-            if (mensagem) {
-                mensagem.textContent =
-                    "Não foi possível criar a conta.";
-            }
+            return;
         }
-
+    } catch (error) {
+        console.error("Erro no cadastro:", error);
+        if (mensagem) {
+            mensagem.textContent =
+                mensagemErroAutenticacao(
+                    error,
+                    "criar a conta"
+                );
+        }
         return;
     }
 
-    if (data.user) {
+    /*
+     * Quando a confirmação de e-mail está desativada,
+     * o Supabase devolve uma sessão e podemos salvar
+     * imediatamente o perfil acadêmico.
+     *
+     * Quando a confirmação está ativada, os dados ficam
+     * primeiro no metadata da conta e são sincronizados
+     * pelo perfil assim que o usuário entrar.
+     */
+    if (data.user && data.session) {
         const {
             error: erroPerfil
         } =
@@ -513,8 +646,11 @@ async function cadastrar() {
                 .from("perfis")
                 .upsert({
                     id: data.user.id,
-                    nome: nome,
-                    email: email
+                    nome,
+                    email,
+                    serie,
+                    curso: curso || null,
+                    instituicao
                 });
 
         if (erroPerfil) {
@@ -527,12 +663,10 @@ async function cadastrar() {
 
     if (mensagem) {
         mensagem.textContent =
-            "Cadastro realizado! Verifique seu e-mail se necessário.";
+            data.session
+                ? "Cadastro realizado! Sua conta já está ativa; você pode entrar."
+                : "Cadastro realizado! Confirme seu e-mail pelo link enviado antes de entrar.";
     }
-
-    setTimeout(() => {
-        voltarLogin();
-    }, 1500);
 }
 
 
@@ -541,15 +675,7 @@ async function cadastrar() {
 ===================================================== */
 
 function abrirRecuperacaoSenha() {
-    mostrar(
-        "telaLogin",
-        false
-    );
-
-    mostrar(
-        "telaRecuperacao",
-        true
-    );
+    mostrarTelaAcesso("telaRecuperacao");
 
     if ($("mensagemRecuperacao")) {
         $("mensagemRecuperacao")
@@ -613,15 +739,7 @@ async function enviarRecuperacaoSenha() {
 
 
 function voltarRecuperacao() {
-    mostrar(
-        "telaRecuperacao",
-        false
-    );
-
-    mostrar(
-        "telaLogin",
-        true
-    );
+    mostrarTelaAcesso("telaLogin");
 }
 
 
@@ -704,15 +822,7 @@ async function salvarNovaSenha() {
     }
 
     setTimeout(() => {
-        mostrar(
-            "telaNovaSenha",
-            false
-        );
-
-        mostrar(
-            "telaLogin",
-            true
-        );
+        mostrarTelaAcesso("telaLogin");
     }, 1200);
 }
 
@@ -740,30 +850,7 @@ async function verificarSessao() {
     if (usuarioAtual) {
         await iniciarAplicativo();
     } else {
-        mostrar(
-            "app",
-            false
-        );
-
-        mostrar(
-            "telaLogin",
-            true
-        );
-
-        mostrar(
-            "telaCadastro",
-            false
-        );
-
-        mostrar(
-            "telaRecuperacao",
-            false
-        );
-
-        mostrar(
-            "telaNovaSenha",
-            false
-        );
+        mostrarTelaAcesso("telaApresentacao");
     }
 }
 
@@ -782,6 +869,15 @@ async function sair() {
 
     usuarioAtual = null;
     aplicativoCarregado = false;
+    resetarConversasIA();
+
+    if (timerTarefasVencidas) {
+        clearInterval(timerTarefasVencidas);
+        timerTarefasVencidas = null;
+    }
+
+    verificandoTarefasVencidas = false;
+    proximaTentativaTarefasVencidas = 0;
 
     tarefasCache = [];
     comunicadosCache = [];
@@ -800,30 +896,7 @@ async function sair() {
         canalComunidade = null;
     }
 
-    mostrar(
-        "app",
-        false
-    );
-
-    mostrar(
-        "telaCadastro",
-        false
-    );
-
-    mostrar(
-        "telaRecuperacao",
-        false
-    );
-
-    mostrar(
-        "telaNovaSenha",
-        false
-    );
-
-    mostrar(
-        "telaLogin",
-        true
-    );
+    mostrarTelaAcesso("telaApresentacao");
 
     if ($("loginSenha")) {
         $("loginSenha").value = "";
@@ -856,20 +929,7 @@ function configurarAuth() {
                     evento ===
                     "PASSWORD_RECOVERY"
                 ) {
-                    mostrar(
-                        "telaLogin",
-                        false
-                    );
-
-                    mostrar(
-                        "telaRecuperacao",
-                        false
-                    );
-
-                    mostrar(
-                        "telaNovaSenha",
-                        true
-                    );
+                    mostrarTelaAcesso("telaNovaSenha");
                 }
 
                 if (
@@ -878,16 +938,9 @@ function configurarAuth() {
                 ) {
                     usuarioAtual = null;
                     aplicativoCarregado = false;
+                    resetarConversasIA();
 
-                    mostrar(
-                        "app",
-                        false
-                    );
-
-                    mostrar(
-                        "telaLogin",
-                        true
-                    );
+                    mostrarTelaAcesso("telaApresentacao");
                 }
             }
         );
@@ -905,30 +958,7 @@ async function iniciarAplicativo() {
 
     aplicativoCarregado = true;
 
-    mostrar(
-        "telaLogin",
-        false
-    );
-
-    mostrar(
-        "telaCadastro",
-        false
-    );
-
-    mostrar(
-        "telaRecuperacao",
-        false
-    );
-
-    mostrar(
-        "telaNovaSenha",
-        false
-    );
-
-    mostrar(
-        "app",
-        true
-    );
+    mostrarTelaAcesso("app");
 
     await Promise.all([
         carregarPerfil(),
@@ -936,11 +966,24 @@ async function iniciarAplicativo() {
         carregarComunicados()
     ]);
 
+    carregarPreferenciasPerfil();
+    await carregarPreferenciasNotificacaoServidor();
+    atualizarStatusNotificacoes();
+
+    if (timerTarefasVencidas) {
+        clearInterval(timerTarefasVencidas);
+    }
+
+    timerTarefasVencidas = setInterval(
+        () => {
+            void concluirTarefasVencidas();
+        },
+        60_000
+    );
+
     carregarMaterias();
 
     configurarCanalComunidade();
-
-    carregarPreferenciasPerfil();
 
     renderizarCalendario();
 
@@ -1359,6 +1402,8 @@ async function carregarTarefas() {
     tarefasCache =
         data || [];
 
+    await concluirTarefasVencidas();
+
     renderizarTarefas();
 
     renderizarResumoTarefas();
@@ -1366,6 +1411,108 @@ async function carregarTarefas() {
     renderizarTarefasInicio();
 
     renderizarCalendario();
+}
+
+
+async function concluirTarefasVencidas() {
+    if (
+        !usuarioAtual ||
+        verificandoTarefasVencidas ||
+        Date.now() < proximaTentativaTarefasVencidas
+    ) {
+        return;
+    }
+
+    const hoje = hojeISO();
+    const vencidas = tarefasCache.filter(
+        tarefa =>
+            !tarefa.concluida &&
+            tarefa.data_entrega &&
+            tarefa.data_entrega < hoje
+    );
+
+    if (!vencidas.length) {
+        return;
+    }
+
+    verificandoTarefasVencidas = true;
+
+    const userId = usuarioAtual.id;
+    const idsVencidas = vencidas.map(
+        tarefa => tarefa.id
+    );
+
+    let error;
+
+    try {
+        ({ error } =
+            await supabaseClient
+                .from("tarefas")
+                .update({
+                    concluida: true
+                })
+                .in("id", idsVencidas)
+                .eq("user_id", userId));
+    } catch (erro) {
+        console.error(
+            "Erro ao concluir tarefas com prazo vencido:",
+            erro
+        );
+
+        proximaTentativaTarefasVencidas =
+            Date.now() + 5 * 60_000;
+
+        criarMensagemApp(
+            "Não foi possível atualizar as tarefas vencidas. O app tentará novamente.",
+            "erro"
+        );
+
+        return;
+    } finally {
+        verificandoTarefasVencidas = false;
+    }
+
+    if (usuarioAtual?.id !== userId) {
+        return;
+    }
+
+    if (error) {
+        console.error(
+            "Erro ao concluir tarefas com prazo vencido:",
+            error
+        );
+
+        proximaTentativaTarefasVencidas =
+            Date.now() + 5 * 60_000;
+
+        criarMensagemApp(
+            "Não foi possível atualizar as tarefas vencidas. O app tentará novamente.",
+            "erro"
+        );
+
+        return;
+    }
+
+    proximaTentativaTarefasVencidas = 0;
+
+    const idsConcluidos = new Set(
+        idsVencidas.map(String)
+    );
+
+    tarefasCache.forEach(tarefa => {
+        if (idsConcluidos.has(String(tarefa.id))) {
+            tarefa.concluida = true;
+        }
+    });
+
+    renderizarTarefas();
+    renderizarResumoTarefas();
+    renderizarTarefasInicio();
+    renderizarCalendario();
+
+    criarMensagemApp(
+        `${vencidas.length} tarefa(s) movida(s) para Concluídas por prazo vencido.`
+    );
 }
 
 
@@ -1630,13 +1777,69 @@ async function alternarTarefa(id) {
 }
 
 
+function criarMensagemApp(texto, tipo = "info") {
+    let container = $("mensagensApp");
+
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "mensagensApp";
+        container.className = "mensagens-app";
+        document.body.appendChild(container);
+    }
+
+    const item = document.createElement("div");
+    item.className = `mensagem-app ${tipo}`;
+    item.textContent = texto;
+    container.appendChild(item);
+
+    requestAnimationFrame(() => item.classList.add("visivel"));
+
+    setTimeout(() => {
+        item.classList.remove("visivel");
+        setTimeout(() => item.remove(), 220);
+    }, 3200);
+}
+
+function confirmarAcaoApp(titulo, mensagem) {
+    return new Promise(resolve => {
+        const fundo = document.createElement("div");
+        fundo.className = "confirmacao-app";
+        fundo.innerHTML = `
+            <div class="confirmacao-app-caixa" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmacaoApp">
+                <h3 id="tituloConfirmacaoApp">${escaparHTML(titulo)}</h3>
+                <p>${escaparHTML(mensagem)}</p>
+                <div class="confirmacao-app-acoes">
+                    <button type="button" class="confirmacao-cancelar">Cancelar</button>
+                    <button type="button" class="confirmacao-confirmar">Excluir</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(fundo);
+
+        const fechar = resultado => {
+            fundo.classList.remove("visivel");
+            setTimeout(() => fundo.remove(), 180);
+            resolve(resultado);
+        };
+
+        fundo.querySelector(".confirmacao-cancelar")?.addEventListener("click", () => fechar(false));
+        fundo.querySelector(".confirmacao-confirmar")?.addEventListener("click", () => fechar(true));
+        fundo.addEventListener("click", evento => {
+            if (evento.target === fundo) fechar(false);
+        });
+    });
+}
+
+
 async function excluirTarefa(id) {
     if (!usuarioAtual) {
         return;
     }
 
     const confirmar =
-        confirm(
+        await confirmarAcaoApp(
+            "Excluir tarefa",
             "Deseja realmente excluir esta tarefa?"
         );
 
@@ -1724,7 +1927,14 @@ function renderizarComunicadoRecente() {
 
     if (!container) return;
 
-    if (!comunicadosCache.length) {
+    const comunicadosAtivos =
+        comunicadosCache.filter(
+            comunicado =>
+                !comunicado.prazo ||
+                comunicado.prazo >= hojeISO()
+        );
+
+    if (!comunicadosAtivos.length) {
         container.innerHTML = `
             <div class="estado-vazio">
                 <p>Nenhum comunicado recente.</p>
@@ -1734,7 +1944,7 @@ function renderizarComunicadoRecente() {
     }
 
     const comunicado =
-        [...comunicadosCache]
+        [...comunicadosAtivos]
             .sort((a, b) =>
                 String(a.prazo || "")
                     .localeCompare(
@@ -2173,16 +2383,35 @@ function renderizarComunicados() {
         return;
     }
 
-    const comunicados =
-        [...comunicadosCache]
+    const hoje = hojeISO();
+    const comunicadosAtivos =
+        comunicadosCache
+            .filter(
+                comunicado =>
+                    !comunicado.prazo ||
+                    comunicado.prazo >= hoje
+            )
             .sort((a, b) =>
                 String(a.prazo || "")
                     .localeCompare(
                         String(b.prazo || "")
                     )
             );
+    const comunicadosEncerrados =
+        comunicadosCache
+            .filter(
+                comunicado =>
+                    comunicado.prazo &&
+                    comunicado.prazo < hoje
+            )
+            .sort((a, b) =>
+                String(b.prazo || "")
+                    .localeCompare(
+                        String(a.prazo || "")
+                    )
+            );
 
-    container.innerHTML =
+    const renderizarLista = comunicados =>
         comunicados.map(
             comunicado => `
                 <article class="item-comunicado">
@@ -2223,6 +2452,28 @@ function renderizarComunicados() {
                 </article>
             `
         ).join("");
+
+    const secoes = [];
+
+    if (comunicadosAtivos.length) {
+        secoes.push(`
+            <section class="grupo-comunicados">
+                <h2>Ativos</h2>
+                ${renderizarLista(comunicadosAtivos)}
+            </section>
+        `);
+    }
+
+    if (comunicadosEncerrados.length) {
+        secoes.push(`
+            <section class="grupo-comunicados comunicados-encerrados">
+                <h2>Concluídos / encerrados</h2>
+                ${renderizarLista(comunicadosEncerrados)}
+            </section>
+        `);
+    }
+
+    container.innerHTML = secoes.join("");
 }
 
 
@@ -2386,7 +2637,18 @@ function configurarInputComunicado() {
 
                 if (status) {
                     status.textContent =
-                        "Escolha um arquivo de imagem para analisar o comunicado.";
+                        "Escolha um arquivo de imagem para anexar ao comunicado.";
+                }
+
+                return;
+            }
+
+            if (arquivo.size > 12 * 1024 * 1024) {
+                limparPreviewComunicado();
+
+                if (status) {
+                    status.textContent =
+                        "A imagem precisa ter no máximo 12 MB.";
                 }
 
                 return;
@@ -2400,7 +2662,10 @@ function configurarInputComunicado() {
                 arquivo
             );
 
-            analisarComunicadoComIA();
+            if (status) {
+                status.textContent =
+                    "Preencha os dados do comunicado manualmente; a leitura automática da foto foi removida.";
+            }
         }
     );
 }
@@ -3646,8 +3911,11 @@ function abrirAjudaIA() {
 
     if (!tela) return;
 
-    tela.style.display =
-        "flex";
+    void carregarConversasIA();
+    tela.style.display = "flex";
+    document.body.classList.add("ia-em-tela-cheia");
+    document.documentElement.classList.add("ia-em-tela-cheia");
+    void carregarModeloIA();
 
     const input =
         $("mensagemIA");
@@ -3662,19 +3930,506 @@ function abrirAjudaIA() {
 
 
 function fecharAjudaIA() {
+    fecharHistoricoIA();
+
     const tela =
         $("ajudaIA");
 
     if (tela) {
-        tela.style.display =
-            "none";
+        tela.style.display = "none";
     }
+
+    document.body.classList.remove("ia-em-tela-cheia");
+    document.documentElement.classList.remove("ia-em-tela-cheia");
+}
+
+
+function atualizarStatusHistoricoIA(mensagem) {
+    const status = $("statusHistoricoIA");
+
+    if (status) {
+        status.textContent = mensagem;
+    }
+}
+
+
+function resetarConversasIA() {
+    conversasIA = [];
+    conversaAtivaIAId = null;
+    historicoIA = [];
+    usuarioConversasIAId = null;
+    conversasIACarregadas = false;
+    renderizarMensagensIA();
+    renderizarListaHistoricoIA();
+}
+
+
+async function importarHistoricoLocalIA(userId, dataBanco) {
+    const chaveLegada = `entendeai:conversas-ia:${userId}`;
+    const historicoSalvo = localStorage.getItem(chaveLegada);
+
+    if (!historicoSalvo) {
+        return { conversas: dataBanco, importado: false };
+    }
+
+    const legado = JSON.parse(historicoSalvo);
+
+    if (!legado || !Array.isArray(legado.conversas)) {
+        throw new Error("O histórico antigo tem um formato inválido.");
+    }
+
+    const idsExistentes = new Set(
+        dataBanco.map(conversa => conversa.id)
+    );
+
+    const conversasLegadas = legado.conversas
+        .filter(conversa =>
+            conversa &&
+            typeof conversa.titulo === "string" &&
+            Array.isArray(conversa.mensagens)
+        )
+        .map(conversa => ({
+            id: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+                .test(conversa.id)
+                ? conversa.id
+                : crypto.randomUUID(),
+            user_id: userId,
+            title: conversa.titulo.slice(0, 120) || "Conversa importada",
+            messages: conversa.mensagens.filter(mensagem =>
+                mensagem &&
+                ["user", "assistant"].includes(mensagem.role) &&
+                typeof mensagem.content === "string"
+            ),
+            updated_at: Number.isNaN(Date.parse(conversa.atualizadaEm))
+                ? new Date().toISOString()
+                : new Date(conversa.atualizadaEm).toISOString()
+        }))
+        .filter(conversa =>
+            conversa.messages.length > 0 &&
+            !idsExistentes.has(conversa.id)
+        );
+
+    if (!conversasLegadas.length) {
+        localStorage.removeItem(chaveLegada);
+        return { conversas: dataBanco, importado: false };
+    }
+
+    const { error } = await supabaseClient
+        .from("ai_conversations")
+        .upsert(conversasLegadas, { onConflict: "id" });
+
+    if (error) {
+        throw error;
+    }
+
+    localStorage.removeItem(chaveLegada);
+    return {
+        conversas: [...dataBanco, ...conversasLegadas],
+        importado: true
+    };
+}
+
+
+function conversaAtivaIA() {
+    return conversasIA.find(
+        conversa => conversa.id === conversaAtivaIAId
+    ) || null;
+}
+
+
+async function carregarConversasIA() {
+    const userId = usuarioAtual?.id || null;
+
+    if (!userId) {
+        usuarioConversasIAId = null;
+        conversasIACarregadas = false;
+        conversasIA = [];
+        conversaAtivaIAId = null;
+        historicoIA = [];
+        renderizarMensagensIA();
+        renderizarListaHistoricoIA();
+        atualizarStatusHistoricoIA(
+            "Entre na sua conta para acessar o histórico salvo no Supabase."
+        );
+        return false;
+    }
+
+    if (
+        carregamentoConversasIA &&
+        userId === usuarioConversasIAId
+    ) {
+        return carregamentoConversasIA;
+    }
+
+    if (
+        conversasIACarregadas &&
+        userId === usuarioConversasIAId
+    ) {
+        renderizarMensagensIA();
+        renderizarListaHistoricoIA();
+        return true;
+    }
+
+    usuarioConversasIAId = userId;
+    conversasIACarregadas = false;
+    conversasIA = [];
+    conversaAtivaIAId = null;
+    historicoIA = [];
+    atualizarStatusHistoricoIA("Buscando suas conversas no Supabase...");
+
+    const carregamentoAtual = (async () => {
+        const { data, error } = await supabaseClient
+            .from("ai_conversations")
+            .select("id, title, messages, updated_at")
+            .eq("user_id", userId)
+            .order("updated_at", { ascending: false });
+
+        if (error) {
+            throw error;
+        }
+
+        if (usuarioAtual?.id !== userId) return false;
+
+        let dadosComHistoricoImportado = {
+            conversas: data || [],
+            importado: false
+        };
+        let erroImportacaoHistorico = false;
+
+        try {
+            dadosComHistoricoImportado = await importarHistoricoLocalIA(
+                userId,
+                data || []
+            );
+        } catch (errorImportacao) {
+            erroImportacaoHistorico = true;
+            console.error(
+                "Não foi possível importar o histórico antigo da IA:",
+                errorImportacao
+            );
+            atualizarStatusHistoricoIA(
+                "Não consegui transferir o histórico antigo. As novas conversas serão salvas no Supabase."
+            );
+        }
+
+        if (usuarioAtual?.id !== userId) return false;
+
+        conversasIA = dadosComHistoricoImportado.conversas
+            .filter(conversa =>
+                typeof conversa.id === "string" &&
+                typeof conversa.title === "string" &&
+                typeof conversa.updated_at === "string" &&
+                Array.isArray(conversa.messages)
+            )
+            .map(conversa => ({
+                id: conversa.id,
+                titulo: conversa.title,
+                atualizadaEm: conversa.updated_at,
+                salvaNoBanco: true,
+                mensagens: conversa.messages.filter(mensagem =>
+                    mensagem &&
+                    ["user", "assistant"].includes(mensagem.role) &&
+                    typeof mensagem.content === "string"
+                )
+            }));
+
+        conversaAtivaIAId = conversasIA[0]?.id || null;
+        conversasIACarregadas = true;
+        atualizarContextoConversaIA();
+        renderizarMensagensIA();
+        renderizarListaHistoricoIA();
+        if (erroImportacaoHistorico) {
+            atualizarStatusHistoricoIA(
+                "Não consegui transferir o histórico antigo. As novas conversas serão salvas no Supabase."
+            );
+        } else if (!dadosComHistoricoImportado.importado) {
+            atualizarStatusHistoricoIA(
+                conversasIA.length
+                    ? "Histórico carregado da sua conta."
+                    : "Suas conversas serão salvas na sua conta."
+            );
+        } else {
+            atualizarStatusHistoricoIA(
+                "Histórico antigo transferido e salvo na sua conta."
+            );
+        }
+
+        return true;
+    })();
+    carregamentoConversasIA = carregamentoAtual;
+
+    try {
+        return await carregamentoAtual;
+    } catch (error) {
+        if (usuarioAtual?.id !== userId) return false;
+
+        console.error("Não foi possível carregar o histórico do Supabase:", error);
+        conversasIA = [];
+        conversaAtivaIAId = null;
+        historicoIA = [];
+        renderizarMensagensIA();
+        renderizarListaHistoricoIA();
+        atualizarStatusHistoricoIA(
+            "Não consegui carregar o histórico. Verifique se a tabela ai_conversations foi criada no Supabase."
+        );
+        return false;
+    } finally {
+        if (carregamentoConversasIA === carregamentoAtual) {
+            carregamentoConversasIA = null;
+        }
+    }
+}
+
+
+function atualizarContextoConversaIA() {
+    const conversa = conversaAtivaIA();
+
+    historicoIA = conversa
+        ? conversa.mensagens.slice(-8).map(mensagem => ({
+            role: mensagem.role,
+            content: mensagem.content
+        }))
+        : [];
+}
+
+
+function renderizarMensagensIA() {
+    const lista = $("listaMensagensIA");
+
+    if (!lista) return;
+
+    lista.replaceChildren();
+
+    const conversa = conversaAtivaIA();
+
+    (conversa?.mensagens || []).forEach(mensagem => {
+        adicionarMensagemIA(
+            mensagem.content,
+            mensagem.role === "user" ? "usuario" : "assistente"
+        );
+    });
+}
+
+
+function renderizarListaHistoricoIA() {
+    const lista = $("itensHistoricoIA");
+
+    if (!lista) return;
+
+    lista.replaceChildren();
+
+    if (!conversasIA.length) {
+        const vazio = document.createElement("p");
+        vazio.className = "historico-ia-vazio";
+        vazio.textContent = "Suas conversas salvas aparecerão aqui.";
+        lista.appendChild(vazio);
+        return;
+    }
+
+    conversasIA.forEach(conversa => {
+        const linha = document.createElement("div");
+        linha.className = "item-historico-ia";
+
+        const abrir = document.createElement("button");
+        abrir.type = "button";
+        abrir.className = "abrir-conversa-ia";
+        abrir.setAttribute("aria-current",
+            conversa.id === conversaAtivaIAId ? "true" : "false"
+        );
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = conversa.titulo || "Nova conversa";
+
+        const data = document.createElement("small");
+        data.textContent = new Intl.DateTimeFormat("pt-BR", {
+            dateStyle: "short",
+            timeStyle: "short"
+        }).format(new Date(conversa.atualizadaEm));
+
+        abrir.append(titulo, data);
+        abrir.addEventListener("click", () => abrirConversaIA(conversa.id));
+
+        const excluir = document.createElement("button");
+        excluir.type = "button";
+        excluir.textContent = "Excluir";
+        excluir.setAttribute(
+            "aria-label",
+            `Excluir conversa ${conversa.titulo || "sem título"}`
+        );
+        excluir.addEventListener("click", () =>
+            excluirConversaIA(conversa.id)
+        );
+
+        linha.append(abrir, excluir);
+        lista.appendChild(linha);
+    });
+}
+
+
+function abrirHistoricoIA() {
+    $("historicoConversasIA")?.classList.add("aberto");
+    void carregarConversasIA();
+}
+
+
+function fecharHistoricoIA() {
+    $("historicoConversasIA")?.classList.remove("aberto");
+}
+
+
+function abrirConversaIA(id) {
+    if (iaProcessando) return;
+
+    const conversa = conversasIA.find(item => item.id === id);
+
+    if (!conversa) return;
+
+    conversaAtivaIAId = id;
+    atualizarContextoConversaIA();
+    renderizarMensagensIA();
+    renderizarListaHistoricoIA();
+    fecharHistoricoIA();
+}
+
+
+async function iniciarNovaConversaIA() {
+    if (iaProcessando) {
+        atualizarStatusModeloIA(
+            "Espere a resposta atual terminar antes de iniciar outra conversa."
+        );
+        return;
+    }
+
+    if (!(await carregarConversasIA())) return;
+
+    const id = crypto.randomUUID();
+    conversasIA.unshift({
+        id,
+        titulo: "Nova conversa",
+        atualizadaEm: new Date().toISOString(),
+        salvaNoBanco: false,
+        mensagens: []
+    });
+    conversaAtivaIAId = id;
+    historicoIA = [];
+    renderizarMensagensIA();
+    renderizarListaHistoricoIA();
+    fecharHistoricoIA();
+    $("mensagemIA")?.focus();
+}
+
+
+async function excluirConversaIA(id) {
+    const conversa = conversasIA.find(item => item.id === id);
+
+    if (!conversa) return;
+
+    const { error } = await supabaseClient
+        .from("ai_conversations")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", usuarioAtual.id);
+
+    if (error) {
+        console.error("Não foi possível excluir a conversa:", error);
+        atualizarStatusHistoricoIA(
+            "Não consegui excluir essa conversa. Tente novamente."
+        );
+        return;
+    }
+
+    conversasIA = conversasIA.filter(item => item.id !== id);
+
+    if (conversaAtivaIAId === id) {
+        conversaAtivaIAId = conversasIA[0]?.id || null;
+        atualizarContextoConversaIA();
+        renderizarMensagensIA();
+    }
+
+    renderizarListaHistoricoIA();
+    atualizarStatusHistoricoIA("Conversa excluída da sua conta.");
+}
+
+
+async function salvarMensagemNaConversaIA(role, content) {
+    let conversa = conversaAtivaIA();
+    let conversaNova = !conversa || !conversa.salvaNoBanco;
+    const tituloAnterior = conversa?.titulo;
+    const dataAnterior = conversa?.atualizadaEm;
+
+    if (!conversa) {
+        conversa = {
+            id: crypto.randomUUID(),
+            titulo: content.slice(0, 48) || "Nova conversa",
+            atualizadaEm: new Date().toISOString(),
+            salvaNoBanco: false,
+            mensagens: []
+        };
+        conversasIA.unshift(conversa);
+        conversaAtivaIAId = conversa.id;
+    }
+
+    conversa.mensagens.push({ role, content });
+    conversa.atualizadaEm = new Date().toISOString();
+
+    if (role === "user" && conversa.titulo === "Nova conversa") {
+        conversa.titulo = content.slice(0, 48);
+    }
+
+    conversasIA.sort((a, b) =>
+        b.atualizadaEm.localeCompare(a.atualizadaEm)
+    );
+
+    atualizarStatusHistoricoIA("Salvando conversa na sua conta...");
+    renderizarListaHistoricoIA();
+
+    const { error } = await supabaseClient
+        .from("ai_conversations")
+        .upsert({
+            id: conversa.id,
+            user_id: usuarioAtual.id,
+            title: conversa.titulo,
+            messages: conversa.mensagens,
+            updated_at: conversa.atualizadaEm
+        }, {
+            onConflict: "id"
+        });
+
+    if (error) {
+        conversa.mensagens.pop();
+        if (conversaNova) {
+            conversasIA = conversasIA.filter(item =>
+                item.id !== conversa.id
+            );
+            conversaAtivaIAId = conversasIA[0]?.id || null;
+        } else {
+            conversa.titulo = tituloAnterior;
+            conversa.atualizadaEm = dataAnterior;
+        }
+
+        conversasIA.sort((a, b) =>
+            b.atualizadaEm.localeCompare(a.atualizadaEm)
+        );
+        atualizarContextoConversaIA();
+        renderizarMensagensIA();
+        renderizarListaHistoricoIA();
+        console.error("Não foi possível salvar mensagem no Supabase:", error);
+        atualizarStatusHistoricoIA(
+            "Não consegui salvar a conversa. Confira a migração da tabela no Supabase e tente novamente."
+        );
+        throw new Error(
+            "A mensagem não foi salva. Verifique a conexão e a configuração do histórico no Supabase."
+        );
+    }
+
+    conversa.salvaNoBanco = true;
+    atualizarStatusHistoricoIA("Conversa salva na sua conta.");
 }
 
 
 function adicionarMensagemIA(
     mensagem,
-    tipo = "ia"
+    tipo = "assistente"
 ) {
     const lista =
         $("listaMensagensIA");
@@ -3716,7 +4471,7 @@ function mostrarCarregandoIA() {
         "mensagem-ia carregando";
 
     div.textContent =
-        "Analisando...";
+        "Estou lendo sua pergunta...";
 
     lista.appendChild(div);
 
@@ -3727,233 +4482,197 @@ function mostrarCarregandoIA() {
 }
 
 
-function configurarInputsIA() {
-    const input =
-        $("inputArquivoIA");
+function atualizarStatusModeloIA(mensagem) {
+    const status = $("statusModeloIA");
 
-    if (!input) return;
+    if (status) {
+        status.textContent = mensagem;
+    }
+}
 
-    input.addEventListener(
-        "change",
-        evento => {
 
-            const arquivo =
-                evento.target.files?.[0];
+async function carregarModeloIA() {
+    if (pipelineIA) return pipelineIA;
+    if (carregamentoPipelineIA) return carregamentoPipelineIA;
 
-            if (!arquivo) return;
+    if (!window.isSecureContext) {
+        atualizarStatusModeloIA(
+            "Abra o app por HTTPS ou localhost para carregar a IA."
+        );
+        return null;
+    }
 
-            anexoIA =
-                arquivo;
+    carregamentoPipelineIA = (async () => {
+        try {
+            atualizarStatusModeloIA(
+                "Baixando e preparando a IA neste aparelho. Na primeira vez pode levar alguns minutos; mantenha esta página aberta."
+            );
 
-            const nome =
-                $("nomeAnexoIA");
+            const { pipeline } = await import(
+                "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"
+            );
 
-            if (nome) {
-                nome.textContent =
-                    arquivo.name;
+            const carregarNoDispositivo = device => pipeline(
+                "text-generation",
+                "onnx-community/Qwen2.5-0.5B-Instruct",
+                {
+                    dtype: device === "webgpu" ? "q4f16" : "q4",
+                    device,
+                    progress_callback: progresso => {
+                        if (
+                            progresso.status === "progress" &&
+                            typeof progresso.progress === "number"
+                        ) {
+                            atualizarStatusModeloIA(
+                                `Baixando o modelo da IA: ${Math.round(progresso.progress)}%. Mantenha esta página aberta.`
+                            );
+                        }
+                    }
+                }
+            );
+
+            if (navigator.gpu) {
+                try {
+                    atualizarStatusModeloIA(
+                        "Preparando a IA com o processador gráfico deste aparelho..."
+                    );
+                    pipelineIA = await carregarNoDispositivo("webgpu");
+                } catch (erroWebGPU) {
+                    console.warn(
+                        "WebGPU indisponível para este modelo; tentando no processador:",
+                        erroWebGPU
+                    );
+                    atualizarStatusModeloIA(
+                        "O modo gráfico não funcionou. Tentando carregar a IA no processador..."
+                    );
+                    pipelineIA = await carregarNoDispositivo("wasm");
+                }
+            } else {
+                pipelineIA = await carregarNoDispositivo("wasm");
             }
 
-            const preview =
-                $("previewIA");
+            atualizarStatusModeloIA(
+                "IA pronta. As respostas são geradas neste aparelho."
+            );
 
-            if (preview) {
-                preview.style.display =
-                    "block";
-            }
-
+            return pipelineIA;
+        } catch (error) {
+            pipelineIA = null;
+            console.error("Não foi possível carregar o modelo local:", error);
+            atualizarStatusModeloIA(
+                "Não consegui carregar a IA. Confira a conexão com a internet e tente novamente."
+            );
+            return null;
+        } finally {
+            carregamentoPipelineIA = null;
         }
-    );
+    })();
+
+    return carregamentoPipelineIA;
 }
 
 
 async function enviarMensagemIA() {
     if (iaProcessando) return;
 
-    const input =
-        $("mensagemIA");
+    const input = $("mensagemIA");
+    const texto = input?.value.trim() || "";
 
-    const texto =
-        input?.value.trim() || "";
+    if (!texto) return;
 
-    if (
-        !texto &&
-        !anexoIA
-    ) {
+    if (texto.length > 4000) {
+        adicionarMensagemIA(
+            "A mensagem pode ter no máximo 4.000 caracteres.",
+            "assistente"
+        );
         return;
     }
 
-    iaProcessando =
-        true;
+    iaProcessando = true;
+    const botaoEnviar = $("enviarMensagemIA");
+    if (botaoEnviar) botaoEnviar.disabled = true;
 
-    if (texto) {
-        adicionarMensagemIA(
-            texto,
-            "usuario"
-        );
-    }
-
-    if (input) {
-        input.value = "";
-    }
-
-    const carregando =
-        mostrarCarregandoIA();
+    const carregando = mostrarCarregandoIA();
 
     try {
-
-        /*
-         * IMPORTANTE:
-         * A chamada real da IA deve ser feita
-         * por um backend seguro.
-         *
-         * Não coloque uma chave de API
-         * diretamente neste arquivo.
-         */
-
-        const resultado =
-            await chamarIA(
-                texto,
-                anexoIA
-            );
-
-        anexoIA =
-            null;
-
-        const inputArquivo =
-            $("inputArquivoIA");
-
-        if (inputArquivo) {
-            inputArquivo.value =
-                "";
-        }
-
-        const preview =
-            $("previewIA");
-
-        if (preview) {
-            preview.style.display =
-                "none";
-        }
-
-        if (carregando) {
-            carregando.remove();
-        }
-
-        if (
-            resultado &&
-            typeof resultado ===
-                "object"
-        ) {
-            adicionarMensagemIA(
-                resultado.resposta ||
-                "Não consegui gerar uma resposta."
-            );
-
-            await processarResultadoIA(
-                resultado
-            );
-        } else {
-            adicionarMensagemIA(
-                String(resultado)
+        if (!(await carregarConversasIA())) {
+            throw new Error(
+                "Não consegui carregar o histórico no Supabase. Configure a tabela antes de enviar mensagens."
             );
         }
 
+        atualizarContextoConversaIA();
+        await salvarMensagemNaConversaIA("user", texto);
+        adicionarMensagemIA(texto, "usuario");
+        if (input) input.value = "";
+
+        const resposta = await chamarIA(texto);
+        if (carregando) carregando.remove();
+        await salvarMensagemNaConversaIA("assistant", resposta);
+        adicionarMensagemIA(resposta, "assistente");
+        atualizarContextoConversaIA();
     } catch (error) {
-
-        console.error(
-            "Erro na IA:",
-            error
-        );
-
-        if (carregando) {
-            carregando.remove();
-        }
-
+        console.error("Erro na IA:", error);
+        if (carregando) carregando.remove();
         adicionarMensagemIA(
-            "Não consegui processar isso agora. " +
-            "Tente novamente."
+            error instanceof Error
+                ? error.message
+                : "Não consegui responder agora. Tente novamente.",
+            "assistente erro-ia"
         );
-
     } finally {
-
-        iaProcessando =
-            false;
-
+        iaProcessando = false;
+        if (botaoEnviar) botaoEnviar.disabled = false;
     }
 }
 
 
-async function chamarIA(
-    texto,
-    arquivo
-) {
-    /*
-     * Substitua esta URL pelo endpoint
-     * seguro da sua IA quando o backend
-     * estiver configurado.
-     */
+async function chamarIA(texto) {
+    const modelo = await carregarModeloIA();
 
-    const endpoint =
-        window.ENTENDE_AI_ENDPOINT;
-
-    if (!endpoint) {
-        return {
-            resposta:
-                "A IA ainda não está conectada ao servidor. " +
-                "A interface está pronta, mas falta configurar " +
-                "o endpoint seguro da inteligência artificial."
-        };
-    }
-
-    const formData =
-        new FormData();
-
-    formData.append(
-        "mensagem",
-        texto || ""
-    );
-
-    if (arquivo) {
-        formData.append(
-            "arquivo",
-            arquivo
-        );
-    }
-
-    const resposta =
-        await fetch(
-            endpoint,
-            {
-                method: "POST",
-                body: formData,
-                headers: {
-                    Authorization:
-                        `Bearer ${await obterToken()}`
-                }
-            }
-        );
-
-    if (!resposta.ok) {
+    if (!modelo) {
         throw new Error(
-            `Erro HTTP ${resposta.status}`
+            window.isSecureContext
+                ? "A IA ainda está carregando ou não pôde ser baixada. Veja o aviso acima e tente novamente."
+                : "Abra o app por HTTPS ou localhost para usar a IA."
         );
     }
 
-    return await resposta.json();
-}
+    atualizarStatusModeloIA("A IA está preparando sua resposta...");
 
+    const mensagens = [
+        {
+            role: "system",
+            content:
+                "Você é uma tutora de estudos paciente e próxima. Converse em português brasileiro natural, sem soar como robô ou atendimento automático. Vá direto ao que o estudante perguntou; não comece sempre com frases prontas como 'Claro!' ou 'Com certeza!'. Se a dúvida for simples, responda de forma simples. Em exercícios, explique o raciocínio por etapas e ajude o estudante a aprender, sem despejar uma resposta enorme de uma vez. Faça uma pergunta específica quando faltar informação. Não invente dados nem prazos. Você não consegue criar ou salvar tarefas no aplicativo, então nunca diga que fez isso. Evite listas quando uma conversa curta for mais natural."
+        },
+        ...historicoIA.slice(-8),
+        { role: "user", content: texto }
+    ];
 
-async function obterToken() {
-    const {
-        data
-    } =
-        await supabaseClient.auth
-            .getSession();
+    const saida = await modelo(mensagens, {
+        max_new_tokens: 110,
+        do_sample: true,
+        temperature: 0.7,
+        top_p: 0.9,
+        repetition_penalty: 1.08
+    });
+    const textoGerado = saida[0]?.generated_text;
+    const resposta = Array.isArray(textoGerado)
+        ? textoGerado.at(-1)?.content
+        : textoGerado;
 
-    return (
-        data?.session?.access_token ||
-        ""
+    if (typeof resposta !== "string" || !resposta.trim()) {
+        throw new Error(
+            "A IA não conseguiu gerar uma resposta. Tente reformular a mensagem."
+        );
+    }
+
+    atualizarStatusModeloIA(
+        "IA pronta. As respostas são geradas neste aparelho."
     );
+
+    return resposta.trim();
 }
 
 
@@ -4069,7 +4788,7 @@ async function processarResultadoIA(
 async function carregarPerfil() {
     if (!usuarioAtual) return;
 
-    const {
+    let {
         data,
         error
     } =
@@ -4087,6 +4806,58 @@ async function carregarPerfil() {
             "Erro ao carregar perfil:",
             error
         );
+    }
+
+    /*
+     * Se o cadastro exigiu confirmação de e-mail, o perfil
+     * pode ainda não existir na tabela. Nesse caso, os dados
+     * acadêmicos estão no metadata da conta e são gravados
+     * no primeiro acesso autenticado.
+     */
+    if (!data) {
+        const metadata =
+            usuarioAtual?.user_metadata || {};
+
+        const dadosAcademicos = {
+            id: usuarioAtual.id,
+            nome:
+                metadata.full_name ||
+                metadata.name ||
+                nomeUsuario(),
+            email:
+                usuarioAtual.email || "",
+            serie:
+                metadata.serie || null,
+            curso:
+                metadata.curso || null,
+            instituicao:
+                metadata.instituicao || null
+        };
+
+        if (
+            dadosAcademicos.serie ||
+            dadosAcademicos.curso ||
+            dadosAcademicos.instituicao
+        ) {
+            const {
+                data: perfilCriado,
+                error: erroCriacao
+            } =
+                await supabaseClient
+                    .from("perfis")
+                    .upsert(dadosAcademicos)
+                    .select("*")
+                    .maybeSingle();
+
+            if (!erroCriacao && perfilCriado) {
+                data = perfilCriado;
+            } else if (erroCriacao) {
+                console.error(
+                    "Erro ao sincronizar dados acadêmicos:",
+                    erroCriacao
+                );
+            }
+        }
     }
 
     const nome =
@@ -4118,6 +4889,46 @@ async function carregarPerfil() {
     if ($("perfilEmail")) {
         $("perfilEmail").value =
             email;
+    }
+
+    const serie =
+        data?.serie ||
+        usuarioAtual?.user_metadata?.serie ||
+        "";
+
+    const curso =
+        data?.curso ||
+        usuarioAtual?.user_metadata?.curso ||
+        "";
+
+    const instituicao =
+        data?.instituicao ||
+        usuarioAtual?.user_metadata?.instituicao ||
+        "";
+
+    const serieCurso =
+        [serie, curso]
+            .filter(Boolean)
+            .join(" • ");
+
+    if ($("perfilSerieCurso")) {
+        $("perfilSerieCurso").textContent =
+            serieCurso ||
+            "Não informado no cadastro.";
+    }
+
+    if ($("perfilInfoEstudante")) {
+        const informacoes = [
+            nome ? `Nome: ${nome}` : "",
+            instituicao
+                ? `Instituição: ${instituicao}`
+                : ""
+        ].filter(Boolean);
+
+        $("perfilInfoEstudante").textContent =
+            informacoes.length
+                ? informacoes.join(" • ")
+                : "Não informado no cadastro.";
     }
 }
 
@@ -4355,14 +5166,14 @@ function carregarPreferenciasPerfil() {
             notificacaoTarefas.checked =
                 localStorage.getItem(
                     chavePreferenciaPerfil("notificacaoTarefas")
-                ) === "true";
+                ) !== "false";
         }
 
         if (notificacaoComunicados) {
             notificacaoComunicados.checked =
                 localStorage.getItem(
                     chavePreferenciaPerfil("notificacaoComunicados")
-                ) === "true";
+                ) !== "false";
         }
 
         document.body.classList.toggle(
@@ -4799,6 +5610,331 @@ function salvarPreferenciaPerfil(nome, valor) {
 }
 
 
+function timezoneAtualDoNavegador() {
+    return Intl.DateTimeFormat()
+        .resolvedOptions()
+        .timeZone || "UTC";
+}
+
+
+async function carregarPreferenciasNotificacaoServidor() {
+    if (!usuarioAtual) return;
+
+    try {
+        const {
+            data,
+            error
+        } = await supabaseClient
+            .from("notification_preferences")
+            .select("task_reminders, comunicado_reminders")
+            .eq("user_id", usuarioAtual.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error(
+                "Não foi possível carregar as preferências de notificações:",
+                error
+            );
+            return;
+        }
+
+        if (!data) return;
+
+        const tarefas = $("notificacaoTarefas");
+        const comunicados = $("notificacaoComunicados");
+
+        if (tarefas) {
+            tarefas.checked = data.task_reminders;
+            salvarPreferenciaPerfil(
+                "notificacaoTarefas",
+                String(data.task_reminders)
+            );
+        }
+
+        if (comunicados) {
+            comunicados.checked = data.comunicado_reminders;
+            salvarPreferenciaPerfil(
+                "notificacaoComunicados",
+                String(data.comunicado_reminders)
+            );
+        }
+    } catch (erro) {
+        console.error(
+            "Não foi possível carregar as preferências de notificações:",
+            erro
+        );
+    }
+}
+
+
+async function salvarPreferenciasNotificacaoServidor() {
+    if (!usuarioAtual) return false;
+
+    try {
+        const { error } = await supabaseClient
+            .from("notification_preferences")
+            .upsert({
+                user_id: usuarioAtual.id,
+                task_reminders: Boolean(
+                    $("notificacaoTarefas")?.checked
+                ),
+                comunicado_reminders: Boolean(
+                    $("notificacaoComunicados")?.checked
+                ),
+                timezone: timezoneAtualDoNavegador()
+            });
+
+        if (error) {
+            console.error(
+                "Não foi possível salvar as preferências de notificações no servidor:",
+                error
+            );
+
+            const status = $("statusNotificacoes");
+
+            if (status) {
+                status.textContent =
+                    "As opções ficaram salvas neste dispositivo, mas não foi possível sincronizá-las com o servidor.";
+            }
+
+            return false;
+        }
+
+        return true;
+    } catch (erro) {
+        console.error(
+            "Não foi possível salvar as preferências de notificações no servidor:",
+            erro
+        );
+
+        const status = $("statusNotificacoes");
+
+        if (status) {
+            status.textContent =
+                "As opções ficaram salvas neste dispositivo, mas não foi possível sincronizá-las com o servidor.";
+        }
+
+        return false;
+    }
+}
+
+
+function decodificarChavePublicaPush(chave) {
+    const base64 = chave
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+    const preenchida =
+        base64 + "=".repeat((4 - base64.length % 4) % 4);
+
+    return Uint8Array.from(
+        atob(preenchida),
+        caractere => caractere.charCodeAt(0)
+    );
+}
+
+
+async function atualizarStatusNotificacoes() {
+    const status = $("statusNotificacoes");
+    const botao = $("ativarNotificacoesPush");
+
+    if (!status || !botao) return;
+
+    if (
+        !("Notification" in window) ||
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window)
+    ) {
+        status.textContent =
+            "Este navegador não oferece suporte a notificações push.";
+        botao.disabled = true;
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        status.textContent =
+            "Notificações push exigem que o app esteja publicado em HTTPS.";
+        botao.disabled = true;
+        return;
+    }
+
+    botao.disabled = false;
+
+    if (Notification.permission === "denied") {
+        status.textContent =
+            "As notificações foram bloqueadas no navegador. Altere a permissão nas configurações do site para ativá-las.";
+        return;
+    }
+
+    if (Notification.permission !== "granted") {
+        status.textContent =
+            "Ative as notificações para receber os lembretes mesmo com o app fechado.";
+        return;
+    }
+
+    try {
+        const registration =
+            await navigator.serviceWorker.getRegistration();
+        const subscription =
+            await registration?.pushManager.getSubscription();
+
+        status.textContent = subscription
+            ? "Notificações ativadas neste navegador."
+            : "Permissão concedida. Toque em “Ativar notificações” para concluir a configuração.";
+    } catch (erro) {
+        console.error(
+            "Não foi possível verificar a inscrição para notificações:",
+            erro
+        );
+        status.textContent =
+            "Não foi possível verificar a configuração das notificações neste navegador.";
+    }
+}
+
+
+async function ativarNotificacoesPush() {
+    const status = $("statusNotificacoes");
+    const botao = $("ativarNotificacoesPush");
+
+    if (!usuarioAtual) {
+        if (status) {
+            status.textContent =
+                "Entre na sua conta para ativar as notificações.";
+        }
+        return;
+    }
+
+    if (
+        !("Notification" in window) ||
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window)
+    ) {
+        if (status) {
+            status.textContent =
+                "Este navegador não oferece suporte a notificações push.";
+        }
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        if (status) {
+            status.textContent =
+                "Notificações push exigem que o app esteja publicado em HTTPS.";
+        }
+        return;
+    }
+
+    if (botao) {
+        botao.disabled = true;
+    }
+
+    if (status) {
+        status.textContent =
+            "Ativando notificações neste navegador...";
+    }
+
+    try {
+        const permissao =
+            await Notification.requestPermission();
+
+        if (permissao !== "granted") {
+            if (status) {
+                status.textContent =
+                    permissao === "denied"
+                        ? "Permissão negada. Ative as notificações nas configurações do navegador."
+                        : "Permita as notificações do navegador para receber os lembretes.";
+            }
+            return;
+        }
+
+        const registration =
+            await navigator.serviceWorker.register(
+                "./service-worker.js"
+            );
+        const respostaChave =
+            await fetch(
+                `${SUPABASE_URL}/functions/v1/send-reminders?publicKey=1`,
+                {
+                    headers: {
+                        apikey: SUPABASE_KEY
+                    }
+                }
+            );
+
+        if (!respostaChave.ok) {
+            throw new Error(
+                "Não foi possível obter a chave pública de notificações do servidor."
+            );
+        }
+
+        const dadosChave =
+            await respostaChave.json();
+
+        if (
+            typeof dadosChave.publicKey !== "string" ||
+            !dadosChave.publicKey
+        ) {
+            throw new Error(
+                "O servidor não retornou uma chave pública válida para notificações."
+            );
+        }
+
+        const subscription =
+            await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey:
+                    decodificarChavePublicaPush(
+                        dadosChave.publicKey
+                    )
+            });
+
+        const userId = usuarioAtual.id;
+        const { error } = await supabaseClient
+            .from("push_subscriptions")
+            .upsert({
+                user_id: userId,
+                endpoint: subscription.endpoint,
+                subscription: subscription.toJSON()
+            }, {
+                onConflict: "endpoint"
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        const preferenciasSalvas =
+            await salvarPreferenciasNotificacaoServidor();
+
+        if (!preferenciasSalvas) {
+            throw new Error(
+                "Não foi possível salvar as preferências de lembretes."
+            );
+        }
+
+        await atualizarStatusNotificacoes();
+
+        if (status) {
+            status.textContent =
+                "Notificações ativadas! Você receberá lembretes 3 dias antes das tarefas e 5 dias antes dos comunicados.";
+        }
+    } catch (erro) {
+        console.error(
+            "Não foi possível ativar as notificações push:",
+            erro
+        );
+
+        if (status) {
+            status.textContent =
+                "Não foi possível ativar as notificações. Verifique sua conexão e se o servidor de notificações foi configurado.";
+        }
+    } finally {
+        if (botao) {
+            botao.disabled = false;
+        }
+    }
+}
+
+
 function configurarPreferenciasPerfil() {
     ["opcoesTemaApp", "opcoesTemaBaloes"].forEach(id => {
         const grupo = $(id);
@@ -4922,33 +6058,109 @@ function configurarPreferenciasPerfil() {
         const controle = $(id);
 
         controle?.addEventListener("change", () => {
-            salvarPreferenciaPerfil(
+            const salvou = salvarPreferenciaPerfil(
                 nome,
                 String(controle.checked)
             );
+
+            if (salvou) {
+                void salvarPreferenciasNotificacaoServidor();
+            }
         });
     });
+
+    $("ativarNotificacoesPush")?.addEventListener(
+        "click",
+        ativarNotificacoesPush
+    );
 }
 
 
 function renderizarPrecosEntendeMais() {
-    const planos = [
-        ["plusPrecoMensal", configuracaoEntendeMais.precoMensal],
-        ["plusPrecoAnual", configuracaoEntendeMais.precoAnual]
-    ];
+    const formatarPreco = preco =>
+        Number.isFinite(preco) && preco > 0
+            ? new Intl.NumberFormat("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            }).format(preco)
+            : "Preço em definição";
 
-    planos.forEach(([id, preco]) => {
+    [
+        [
+            [
+                "plusPrecoMensal",
+                "landingPlusPrecoMensal",
+                "landingPlusPrecoMensal2",
+                "landingCardPrecoMensal"
+            ],
+            configuracaoEntendeMais.precoMensal,
+            ""
+        ],
+        [
+            [
+                "plusPrecoAnual",
+                "landingPlusPrecoAnual",
+                "landingPlusPrecoAnual2"
+            ],
+            configuracaoEntendeMais.precoAnual,
+            "/ano"
+        ],
+        [
+            ["landingCardPrecoAnual"],
+            configuracaoEntendeMais.precoAnual,
+            ""
+        ]
+    ].forEach(([ids, preco, sufixo]) => {
+        ids.forEach(id => {
+            const elemento = $(id);
+
+            if (elemento) {
+                elemento.textContent =
+                    `${formatarPreco(preco)}${sufixo}`;
+            }
+        });
+    });
+
+    const mensal = configuracaoEntendeMais.precoMensal;
+    const anual = configuracaoEntendeMais.precoAnual;
+
+    if (
+        !Number.isFinite(mensal) ||
+        mensal <= 0 ||
+        !Number.isFinite(anual) ||
+        anual <= 0 ||
+        anual >= mensal * 12
+    ) {
+        [
+            "plusEconomiaAnual",
+            "landingPlusEconomia",
+            "landingPlusEconomia2",
+            "landingCardEconomia"
+        ].forEach(id => {
+            const elemento = $(id);
+            if (elemento) elemento.textContent = "";
+        });
+        return;
+    }
+
+    const economiaAnual =
+        Math.round((mensal * 12 - anual) * 100) / 100;
+    const descontoPercentual =
+        Math.round((economiaAnual / (mensal * 12)) * 1000) / 10;
+    const percentual = new Intl.NumberFormat("pt-BR", {
+            maximumFractionDigits: 1
+        }).format(descontoPercentual);
+    const textoEconomia =
+        `Economize ${formatarPreco(economiaAnual)} por ano (${percentual}% em relação a 12 mensalidades).`;
+
+    [
+        ["plusEconomiaAnual", textoEconomia],
+        ["landingPlusEconomia", `Economize ${formatarPreco(economiaAnual)} por ano`],
+        ["landingPlusEconomia2", `Economize ${formatarPreco(economiaAnual)} por ano`],
+        ["landingCardEconomia", textoEconomia]
+    ].forEach(([id, texto]) => {
         const elemento = $(id);
-
-        if (!elemento) return;
-
-        elemento.textContent =
-            Number.isFinite(preco) && preco > 0
-                ? new Intl.NumberFormat("pt-BR", {
-                    style: "currency",
-                    currency: "BRL"
-                }).format(preco)
-                : "Preço em definição";
+        if (elemento) elemento.textContent = texto;
     });
 }
 
@@ -5100,27 +6312,6 @@ function configurarEnter() {
         );
     }
 
-    const mensagemIA =
-        $("mensagemIA");
-
-    if (mensagemIA) {
-        mensagemIA.addEventListener(
-            "keydown",
-            evento => {
-
-                if (
-                    evento.key ===
-                        "Enter" &&
-                    !evento.shiftKey
-                ) {
-                    evento.preventDefault();
-
-                    enviarMensagemIA();
-                }
-
-            }
-        );
-    }
 }
 
 
@@ -5188,8 +6379,6 @@ function configurarTodosEventos() {
 
     configurarInputsArquivos();
 
-    configurarInputsIA();
-
     configurarInputComunicado();
 
     configurarEnter();
@@ -5210,6 +6399,27 @@ function configurarTodosEventos() {
    INICIALIZAÇÃO
 ===================================================== */
 
+function verificarErroOAuth() {
+    const hash = window.location.hash || "";
+
+    if (!hash.includes("error=")) {
+        return;
+    }
+
+    mostrarTelaAcesso("telaLogin");
+
+    const parametros = new URLSearchParams(hash.replace(/^#/, ""));
+    const descricao = parametros.get("error_description");
+
+    if (descricao && $("mensagemLogin")) {
+        $("mensagemLogin").textContent =
+            decodeURIComponent(descricao.replace(/\+/g, " "));
+    }
+
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+}
+
+
 document.addEventListener(
     "DOMContentLoaded",
     async () => {
@@ -5218,7 +6428,9 @@ document.addEventListener(
 
         await verificarSessao();
 
+        verificarErroOAuth();
+
         configurarAuth();
 
     }
-);
+)
