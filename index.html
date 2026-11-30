@@ -4,18 +4,254 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Entende Aí</title>
+    <title>Entende Aí | Seus estudos em dia</title>
+    <meta
+        name="description"
+        content="Organize tarefas, comunicados e prazos, e conte com apoio para estudar no seu ritmo. Conheça o Entende Aí.">
 
 <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
+<section
+    id="telaApresentacao"
+    class="pagina-apresentacao"
+    aria-labelledby="tituloApresentacao">
+
+    <header class="cabecalho-apresentacao">
+        <button
+            class="marca-apresentacao"
+            type="button"
+            onclick="abrirApresentacao()"
+            aria-label="Voltar para o início">
+            <span class="logo-marca">E</span>
+            <span>Entende <strong>Aí</strong></span>
+        </button>
+
+        <button
+            class="botao-entrar-topo"
+            type="button"
+            onclick="abrirTelaLogin()">
+            Já tenho uma conta <span aria-hidden="true">→</span>
+        </button>
+    </header>
+
+    <main>
+        <section class="hero-apresentacao">
+            <div class="texto-hero">
+                <p class="etiqueta-hero">
+                    <span aria-hidden="true"></span>
+                    UM JEITO MAIS LEVE DE ESTUDAR
+                </p>
+
+                <h1 id="tituloApresentacao">
+                    Seus estudos em dia.<br>
+                    <span>Sua cabeça mais leve.</span>
+                </h1>
+
+                <p class="descricao-hero">
+                    Organize tarefas e comunicados, acompanhe seus prazos
+                    e tenha uma ajudinha para entender o que está estudando.
+                    Tudo em um só lugar.
+                </p>
+
+                <div class="acoes-hero">
+                    <button
+                        class="botao-comecar"
+                        type="button"
+                        onclick="mostrarCadastro()">
+                        Começar agora
+                        <span aria-hidden="true">→</span>
+                    </button>
+                    <button
+                        class="botao-conhecer"
+                        type="button"
+                        onclick="abrirTelaLogin()">
+                        Já tenho cadastro
+                    </button>
+                </div>
+
+                <p class="nota-hero">
+                    Feito para acompanhar sua rotina, sem complicar.
+                </p>
+            </div>
+
+            <div class="visual-hero" aria-label="Prévia do painel de estudos">
+                <div class="brilho-hero"></div>
+                <div class="cartao-previa">
+                    <div class="topo-previa">
+                        <div>
+                            <span class="sobretitulo-previa">SEU ESPAÇO DE ESTUDOS</span>
+                            <h2>Um passo de cada vez.</h2>
+                        </div>
+                        <span class="icone-previa" aria-hidden="true">✦</span>
+                    </div>
+
+                    <div class="resumo-previa">
+                        <div class="bloco-resumo-previa">
+                            <span class="icone-resumo-previa icone-azul" aria-hidden="true">✓</span>
+                            <span><strong>Seus planos</strong><small>Tarefas e prazos organizados</small></span>
+                            <span class="seta-previa" aria-hidden="true">↗</span>
+                        </div>
+                        <div class="bloco-resumo-previa">
+                            <span class="icone-resumo-previa icone-lilas" aria-hidden="true">✎</span>
+                            <span><strong>Seus estudos</strong><small>Ajuda para aprender no seu ritmo</small></span>
+                            <span class="seta-previa" aria-hidden="true">↗</span>
+                        </div>
+                    </div>
+
+                    <div class="progresso-previa">
+                        <div class="cabecalho-progresso">
+                            <span>Organização que cabe na rotina</span>
+                            <span aria-hidden="true">✦</span>
+                        </div>
+                        <div class="linha-progresso"><span></span></div>
+                        <small>Comece pelo que é mais importante hoje.</small>
+                    </div>
+                </div>
+                <span class="decoracao-hero decoracao-um" aria-hidden="true">✳</span>
+                <span class="decoracao-hero decoracao-dois" aria-hidden="true">✦</span>
+            </div>
+        </section>
+
+        <section class="faixa-precos" aria-label="Proposta de preço do Entende Aí+">
+            <div class="faixa-precos-trilho">
+                <div class="faixa-precos-grupo" aria-hidden="true">
+                    <span class="faixa-plus-selo">ENTENDE AÍ+</span>
+                    <span>Mais apoio para sua rotina de estudos</span>
+                    <span class="faixa-separador">✦</span>
+                    <span><strong id="landingPlusPrecoMensal">R$ 5,99</strong> por mês</span>
+                    <span class="faixa-separador">✦</span>
+                    <span><strong id="landingPlusPrecoAnual">R$ 59,90/ano</strong></span>
+                    <span class="faixa-separador">✦</span>
+                    <span id="landingPlusEconomia">Economize R$ 11,98 por ano</span>
+                    <span class="faixa-separador">✦</span>
+                    <span class="faixa-indisponivel">Assinatura ainda não disponível</span>
+                    <span class="faixa-separador">✦</span>
+                </div>
+                <div class="faixa-precos-grupo" aria-hidden="true">
+                    <span class="faixa-plus-selo">ENTENDE AÍ+</span>
+                    <span>Mais apoio para sua rotina de estudos</span>
+                    <span class="faixa-separador">✦</span>
+                    <span><strong id="landingPlusPrecoMensal2">R$ 5,99</strong> por mês</span>
+                    <span class="faixa-separador">✦</span>
+                    <span><strong id="landingPlusPrecoAnual2">R$ 59,90/ano</strong></span>
+                    <span class="faixa-separador">✦</span>
+                    <span id="landingPlusEconomia2">Economize R$ 11,98 por ano</span>
+                    <span class="faixa-separador">✦</span>
+                    <span class="faixa-indisponivel">Assinatura ainda não disponível</span>
+                    <span class="faixa-separador">✦</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="beneficios-apresentacao" aria-labelledby="tituloBeneficios">
+            <div class="cabecalho-beneficios">
+                <p class="etiqueta-hero">MENOS SOBRECARGA, MAIS CLAREZA</p>
+                <h2 id="tituloBeneficios">Tudo o que ajuda seus estudos a fluir.</h2>
+            </div>
+
+            <div class="grade-beneficios">
+                <article class="beneficio-card">
+                    <span class="icone-beneficio beneficio-azul" aria-hidden="true">✓</span>
+                    <h3>Saiba o que vem primeiro</h3>
+                    <p>Reúna tarefas, comunicados e datas importantes para não depender da memória.</p>
+                </article>
+                <article class="beneficio-card">
+                    <span class="icone-beneficio beneficio-lilas" aria-hidden="true">✎</span>
+                    <h3>Aprenda com apoio</h3>
+                    <p>Converse com a tutora de estudos quando bater uma dúvida ou faltar clareza.</p>
+                </article>
+                <article class="beneficio-card">
+                    <span class="icone-beneficio beneficio-verde" aria-hidden="true">◷</span>
+                    <h3>Cuide do seu ritmo</h3>
+                    <p>Transforme uma rotina cheia em próximos passos menores e mais fáceis de acompanhar.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="planos-apresentacao" id="planos" aria-labelledby="tituloPlanos">
+            <div class="cabecalho-beneficios cabecalho-planos">
+                <p class="etiqueta-hero">ENTENDE AÍ+</p>
+                <h2 id="tituloPlanos">Assine só quando fizer diferença nos seus estudos.</h2>
+                <p>
+                    A proposta é economizar seu tempo: entender atividades,
+                    organizar prazos e não esquecer entregas.
+                </p>
+            </div>
+
+            <div class="grade-planos">
+                <article class="cartao-plano-plus">
+                    <span class="selo-plano-plus">ENTENDE AÍ+ MENSAL</span>
+                    <p class="descricao-plano">Uma cobrança por mês. Cancele quando quiser.</p>
+                    <p class="preco-plano">
+                        <strong id="landingCardPrecoMensal">R$ 5,99</strong>
+                        <span>/mês</span>
+                    </p>
+                    <p class="nota-plano">Proposta de preço. Pagamento não está ativo.</p>
+                </article>
+
+                <article class="cartao-plano-plus cartao-plano-anual">
+                    <span class="selo-plano-plus">ENTENDE AÍ+ ANUAL</span>
+                    <p class="descricao-plano">Proposta anual com desconto em relação a 12 meses.</p>
+                    <p class="preco-plano">
+                        <strong id="landingCardPrecoAnual">R$ 59,90</strong>
+                        <span>/ano</span>
+                    </p>
+                    <p class="economia-plano" id="landingCardEconomia">
+                        Economize R$ 11,98 por ano (16,7% em relação a 12 mensalidades).
+                    </p>
+                </article>
+            </div>
+
+            <p class="aviso-plano-apresentacao">
+                A assinatura ainda não está disponível. Os benefícios abaixo são planejados,
+                não estão liberados e não alteram as funções atuais do aplicativo.
+                Nenhuma cobrança será feita.
+            </p>
+
+            <div class="detalhes-planos">
+                <article class="detalhe-plano">
+                    <h3>O que o plano pago precisa entregar</h3>
+                    <ul>
+                        <li><strong>Ajuda de verdade com atividades:</strong> mais análises de fotos e documentos, explicações passo a passo e criação de várias tarefas com os prazos identificados.</li>
+                        <li><strong>Menos prazos esquecidos:</strong> lembretes automáticos antes de tarefas e comunicados vencerem, mais um planejamento semanal baseado nos seus compromissos.</li>
+                        <li><strong>Acompanhamento dos estudos:</strong> resumo semanal e relatório do que está concluído e do que ainda precisa de atenção.</li>
+                        <li><strong>Seus dados em mais de um dispositivo:</strong> sincronização e backup das suas tarefas e preferências.</li>
+                    </ul>
+                </article>
+
+                <article class="detalhe-plano detalhe-gratuito">
+                    <span class="selo-plano-gratuito">PLANO GRATUITO</span>
+                    <h3>O que está previsto</h3>
+                    <ul>
+                        <li>Login e cadastro, tarefas, calendário, lembretes e comunicados.</li>
+                        <li>Fotografar ou importar informações, receber explicações e criar tarefas automaticamente.</li>
+                        <li>Comunidade com até 5 imagens por dia e até 3 imagens por publicação.</li>
+                        <li>Limites diários para mensagens e análise de imagens ainda não estão implementados nesta versão.</li>
+                    </ul>
+                </article>
+            </div>
+            <p class="nota-planos-final">
+                Valores e recursos são informativos e podem mudar. A assinatura só será ativada
+                quando os recursos e preços estiverem definidos com clareza.
+            </p>
+        </section>
+    </main>
+
+    <footer class="rodape-apresentacao">
+        <span class="logo-marca">E</span>
+        <span>Entende Aí</span>
+        <span class="rodape-frase">Entendeu. Organizou. Não esqueceu.</span>
+    </footer>
+</section>
+
 <!-- =========================
      LOGIN
 ========================= -->
 
-<section id="telaLogin" class="login-container">
+<section id="telaLogin" class="login-container" style="display:none;">
 
     <div class="login-card">
 
@@ -33,11 +269,29 @@
             type="email"
             placeholder="Seu e-mail">
 
-        <input
-            id="loginSenha"
-            class="campo"
-            type="password"
-            placeholder="Sua senha">
+        <div class="campo-senha">
+            <input
+                id="loginSenha"
+                class="campo"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Sua senha">
+            <button
+                class="botao-olho-senha"
+                type="button"
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+                onclick="alternarVisibilidadeSenha('loginSenha', this)">
+                <svg class="icone-olho-aberto" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/>
+                    <circle cx="12" cy="12" r="2.7"/>
+                </svg>
+                <svg class="icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-3.1 3.8M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1.2 0 2.3-.3 3.3-.7"/>
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                </svg>
+            </button>
+        </div>
 
         <button
             class="botao-principal"
@@ -91,6 +345,13 @@
             Criar conta
         </button>
 
+        <button
+            class="botao-secundario"
+            type="button"
+            onclick="abrirApresentacao()">
+            Voltar para a página inicial
+        </button>
+
         <p id="mensagemLogin" class="mensagem"></p>
 
     </div>
@@ -120,16 +381,49 @@
             placeholder="Nome">
 
         <input
+            id="cadastroSerie"
+            class="campo"
+            placeholder="Série / ano">
+
+        <input
+            id="cadastroCurso"
+            class="campo"
+            placeholder="Curso (se houver)">
+
+        <input
+            id="cadastroInstituicao"
+            class="campo"
+            placeholder="Instituição de ensino">
+
+        <input
             id="cadastroEmail"
             class="campo"
             type="email"
             placeholder="E-mail">
 
-        <input
-            id="cadastroSenha"
-            class="campo"
-            type="password"
-            placeholder="Senha">
+        <div class="campo-senha">
+            <input
+                id="cadastroSenha"
+                class="campo"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Senha">
+            <button
+                class="botao-olho-senha"
+                type="button"
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+                onclick="alternarVisibilidadeSenha('cadastroSenha', this)">
+                <svg class="icone-olho-aberto" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/>
+                    <circle cx="12" cy="12" r="2.7"/>
+                </svg>
+                <svg class="icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-3.1 3.8M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1.2 0 2.3-.3 3.3-.7"/>
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                </svg>
+            </button>
+        </div>
 
         <button
             class="botao-principal"
@@ -213,17 +507,53 @@
             Escolha uma nova senha para sua conta.
         </p>
 
-        <input
-            id="novaSenha"
-            class="campo"
-            type="password"
-            placeholder="Nova senha">
+        <div class="campo-senha">
+            <input
+                id="novaSenha"
+                class="campo"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Nova senha">
+            <button
+                class="botao-olho-senha"
+                type="button"
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+                onclick="alternarVisibilidadeSenha('novaSenha', this)">
+                <svg class="icone-olho-aberto" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/>
+                    <circle cx="12" cy="12" r="2.7"/>
+                </svg>
+                <svg class="icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-3.1 3.8M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1.2 0 2.3-.3 3.3-.7"/>
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                </svg>
+            </button>
+        </div>
 
-        <input
-            id="confirmarNovaSenha"
-            class="campo"
-            type="password"
-            placeholder="Confirmar senha">
+        <div class="campo-senha">
+            <input
+                id="confirmarNovaSenha"
+                class="campo"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Confirmar senha">
+            <button
+                class="botao-olho-senha"
+                type="button"
+                aria-label="Mostrar senha"
+                aria-pressed="false"
+                onclick="alternarVisibilidadeSenha('confirmarNovaSenha', this)">
+                <svg class="icone-olho-aberto" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/>
+                    <circle cx="12" cy="12" r="2.7"/>
+                </svg>
+                <svg class="icone-olho-fechado" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-3.1 3.8M6.2 6.3C3.8 8 2.5 12 2.5 12s3.4 6 9.5 6c1.2 0 2.3-.3 3.3-.7"/>
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                </svg>
+            </button>
+        </div>
 
         <button
             class="botao-principal"
@@ -508,22 +838,6 @@
 
             <div id="materiasArea">
 
-                <div class="card-ajuda">
-
-                    <h2>Assistente Entende Aí</h2>
-
-                    <p>
-                        Mande uma atividade ou comunicado.
-                        Eu ajudo você a entender o que precisa
-                        ser feito e organizar o prazo.
-                    </p>
-
-                    <button onclick="abrirAjudaIA()">
-                        Abrir assistente
-                    </button>
-
-                </div>
-
                 <input
                     id="pesquisaMateria"
                     class="campo"
@@ -770,124 +1084,6 @@
 
             </div>
 
-            <!-- IA -->
-
-            <div
-                id="ajudaIA"
-                class="chat-wrapper"
-                style="display:none;">
-
-                <div class="chat">
-
-                    <div class="chat-topo">
-
-                        <button onclick="fecharAjudaIA()">
-                            Voltar
-                        </button>
-
-                        <strong>
-                            Assistente Entende Aí
-                        </strong>
-
-                    </div>
-
-                    <div
-                        id="listaMensagensIA"
-                        class="lista-mensagens">
-
-                        <div class="mensagem-ia assistente">
-                            Oi! Mande uma atividade ou comunicado.
-                            Eu posso ajudar a entender o que precisa
-                            ser feito e organizar o prazo.
-                        </div>
-
-                    </div>
-
-                    <div
-                        id="previewIA"
-                        class="preview-anexo">
-                    </div>
-
-                    <div class="barra-chat">
-
-                        <button
-                            class="botao-chat botao-plus-chat"
-                            onclick="abrirAnexosIA()"
-                            aria-label="Adicionar anexo">
-                            +
-                        </button>
-
-                        <input
-                            id="mensagemIA"
-                            type="text"
-                            placeholder="Converse com a assistente">
-
-                        <button
-                            class="botao-chat"
-                            onclick="enviarMensagemIA()"
-                            aria-label="Enviar mensagem">
-
-                            <svg
-                                width="19"
-                                height="19"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2">
-
-                                <path d="M22 2 11 13"/>
-                                <path d="m22 2-7 20-4-9-9-4Z"/>
-
-                            </svg>
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-                <div
-                    id="menuAnexosIA"
-                    class="menu-anexos">
-
-                    <button onclick="tirarFotoIA()">
-                        Tirar foto
-                    </button>
-
-                    <button onclick="adicionarImagemIA()">
-                        Escolher imagem
-                    </button>
-
-                    <button onclick="adicionarArquivoIA()">
-                        Adicionar arquivo
-                    </button>
-
-                    <button onclick="fecharAnexosIA()">
-                        Cancelar
-                    </button>
-
-                </div>
-
-                <input
-                    id="inputCameraIA"
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    hidden>
-
-                <input
-                    id="inputImagemIA"
-                    type="file"
-                    accept="image/*"
-                    hidden>
-
-                <input
-                    id="inputArquivoIA"
-                    type="file"
-                    hidden>
-
-            </div>
-
         </div>
 
     </section>
@@ -1002,11 +1198,11 @@
                     <div class="perfil-dados-estudante">
                         <article>
                             <strong>Série ou curso</strong>
-                            <p>Será exibido aqui quando essa informação estiver disponível no perfil.</p>
+                            <p id="perfilSerieCurso">Não informado no cadastro.</p>
                         </article>
                         <article>
                             <strong>Informações do estudante</strong>
-                            <p>Um espaço para reunir os dados acadêmicos do estudante.</p>
+                            <p id="perfilInfoEstudante">Não informado no cadastro.</p>
                         </article>
                     </div>
 
@@ -1103,9 +1299,10 @@
                 <h2>Notificações</h2>
 
                 <p class="perfil-ajuda">
-                    Escolha quais lembretes você gostaria de receber.
-                    Por enquanto, estas opções ficam salvas como preferência;
-                    o app ainda não envia notificações automáticas.
+                    Receba um aviso 3 dias antes do prazo de cada tarefa e 5 dias
+                    antes da data de cada comunicado. Os avisos podem chegar
+                    mesmo com o app fechado, depois de ativar as notificações
+                    neste navegador.
                 </p>
 
                 <label class="preferencia-linha">
@@ -1127,6 +1324,13 @@
                         id="notificacaoComunicados"
                         type="checkbox">
                 </label>
+
+                <button
+                    id="ativarNotificacoesPush"
+                    class="botao-principal"
+                    type="button">
+                    Ativar notificações neste navegador
+                </button>
 
                 <p
                     id="statusNotificacoes"
@@ -1171,40 +1375,52 @@
                 <h2>Entende Aí+</h2>
 
                 <div class="plus-apresentacao">
-                    <span class="plus-selo">PLANOS EM PREPARAÇÃO</span>
-                    <h3>Mais espaço para evoluir nos estudos.</h3>
+                    <span class="plus-selo">ENTENDE AÍ+</span>
+                    <h3>Assine só quando fizer diferença nos seus estudos.</h3>
                     <p>
-                        Estamos preparando o Entende Aí+ para oferecer
-                        recursos extras de estudo e organização.
+                        A proposta é economizar seu tempo: entender atividades,
+                        organizar prazos e não esquecer entregas. A assinatura
+                        ainda não está disponível.
                     </p>
                 </div>
 
                 <div class="plus-plano">
                     <div>
                         <strong>Entende Aí+ mensal</strong>
-                        <small>Preço em definição</small>
+                        <small>Uma cobrança por mês. Cancele quando quiser.</small>
                     </div>
                     <span
                         id="plusPrecoMensal"
                         class="plus-preco">Preço em definição</span>
                 </div>
 
-                <div class="plus-plano">
+                <div class="plus-plano plus-plano-anual">
                     <div>
                         <strong>Entende Aí+ anual</strong>
-                        <small>Preço em definição</small>
+                        <small>Proposta anual com desconto em relação a 12 meses.</small>
                     </div>
                     <span
                         id="plusPrecoAnual"
                         class="plus-preco">Preço em definição</span>
+                    <small
+                        id="plusEconomiaAnual"
+                        class="plus-economia">
+                    </small>
                 </div>
 
+                <h3 class="plus-beneficios-titulo">
+                    O que o plano pago precisa entregar
+                </h3>
+                <p class="plus-beneficios-aviso">
+                    Estes benefícios ainda estão planejados, não liberados.
+                    A assinatura só será ativada quando os recursos e os preços
+                    estiverem definidos com clareza.
+                </p>
                 <ul class="plus-beneficios">
-                    <li><strong>Inteligência artificial:</strong> mais análises, textos maiores, explicações detalhadas, várias tarefas por documento e organização automática de prazos.</li>
-                    <li><strong>Organização:</strong> categorias personalizadas, prioridades automáticas, lembretes personalizados e histórico maior.</li>
-                    <li><strong>Extras:</strong> resumo semanal, organização automática da semana, sugestões e relatórios.</li>
-                    <li><strong>Conta:</strong> backup, sincronização entre dispositivos e mais personalização.</li>
-                    <li><strong>Comunidade:</strong> limite maior de imagens, até 5 por publicação e mais recursos para anexos.</li>
+                    <li><strong>Ajuda de verdade com atividades:</strong> mais análises de fotos e documentos, explicações passo a passo e criação de várias tarefas com os prazos identificados.</li>
+                    <li><strong>Menos prazos esquecidos:</strong> lembretes automáticos antes de tarefas e comunicados vencerem, mais um planejamento semanal baseado nos seus compromissos.</li>
+                    <li><strong>Acompanhamento dos estudos:</strong> resumo semanal e relatório do que está concluído e do que ainda precisa de atenção.</li>
+                    <li><strong>Seus dados em mais de um dispositivo:</strong> sincronização e backup das suas tarefas e preferências.</li>
                 </ul>
 
                 <section class="plano-informativo plano-gratuito" aria-labelledby="tituloPlanoGratuito">
@@ -1214,7 +1430,7 @@
                         <li>Login e cadastro, tarefas, calendário, lembretes e comunicados.</li>
                         <li>Fotografar ou importar informações, receber explicações e criar tarefas automaticamente.</li>
                         <li>Comunidade com até 5 imagens por dia e até 3 imagens por publicação.</li>
-                        <li>Quantidade limitada de análises de inteligência artificial.</li>
+                        <li>Limites diários para mensagens e análise de imagens ainda não estão implementados nesta versão.</li>
                     </ul>
                 </section>
 
@@ -1230,9 +1446,9 @@
                 </button>
 
                 <p class="perfil-ajuda">
-                    O pagamento será integrado ao Mercado Pago quando
-                    os preços e a configuração da conta estiverem prontos.
-                    Nenhuma cobrança está ativa.
+                    Os valores exibidos são uma proposta e ainda podem mudar.
+                    O pagamento não está ativo e nenhuma cobrança será feita.
+                    O plano anual deve manter o desconto indicado acima.
                 </p>
 
             </div>
@@ -1752,17 +1968,10 @@
             aria-label="Foto do comunicado">
 
         <p class="ajuda-analise-comunicado">
-            Adicione uma foto nítida para preencher os campos automaticamente
-            ou digite os dados do comunicado manualmente.
+            Anexe uma foto como referência e preencha os dados do comunicado manualmente.
         </p>
 
         <div id="previewComunicado"></div>
-
-        <p
-            id="statusAnaliseComunicado"
-            class="status-analise-comunicado"
-            aria-live="polite">
-        </p>
 
         <button
             class="botao-principal"
